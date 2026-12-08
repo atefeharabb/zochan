@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/seo";
+import { absolute, siteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl();
@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/admin/", "/api/", "/uploads/", "/fa/settings", "/en/settings", "/tr/settings"],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: absolute("/sitemap.xml"),
     host: base,
   };
 }
