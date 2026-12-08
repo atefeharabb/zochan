@@ -1,0 +1,835 @@
+{
+  "generatedAt": "2026-12-08T12:27:41.490Z",
+  "images": {
+    "production/molten-bath": {
+      "category": "production",
+      "slug": "molten-bath",
+      "aspect": 0.667,
+      "width": 4000,
+      "height": 6000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/production/molten-bath-480.webp",
+          "bytes": 44086
+        },
+        {
+          "width": 960,
+          "path": "/media/production/molten-bath-960.webp",
+          "bytes": 141052
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/molten-bath-1600.webp",
+          "bytes": 516712
+        }
+      ]
+    },
+    "production/ingot-mould-sparks": {
+      "category": "production",
+      "slug": "ingot-mould-sparks",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#181818",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/production/ingot-mould-sparks-480.webp",
+          "bytes": 12716
+        },
+        {
+          "width": 960,
+          "path": "/media/production/ingot-mould-sparks-960.webp",
+          "bytes": 40602
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/ingot-mould-sparks-1600.webp",
+          "bytes": 99058
+        }
+      ]
+    },
+    "production/ladle-pour": {
+      "category": "production",
+      "slug": "ladle-pour",
+      "aspect": 0.667,
+      "width": 4000,
+      "height": 6000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/production/ladle-pour-480.webp",
+          "bytes": 38782
+        },
+        {
+          "width": 960,
+          "path": "/media/production/ladle-pour-960.webp",
+          "bytes": 125906
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/ladle-pour-1600.webp",
+          "bytes": 414978
+        }
+      ]
+    },
+    "production/crucible-pour": {
+      "category": "production",
+      "slug": "crucible-pour",
+      "aspect": 0.667,
+      "width": 3849,
+      "height": 5773,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/production/crucible-pour-480.webp",
+          "bytes": 49234
+        },
+        {
+          "width": 960,
+          "path": "/media/production/crucible-pour-960.webp",
+          "bytes": 142076
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/crucible-pour-1600.webp",
+          "bytes": 340358
+        }
+      ]
+    },
+    "production/twin-stream-pour": {
+      "category": "production",
+      "slug": "twin-stream-pour",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 960,
+          "path": "/media/production/twin-stream-pour-960.webp",
+          "bytes": 79332
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/twin-stream-pour-1600.webp",
+          "bytes": 234976
+        },
+        {
+          "width": 2000,
+          "path": "/media/production/twin-stream-pour-2000.webp",
+          "bytes": 388500
+        }
+      ]
+    },
+    "production/continuous-casting-operator": {
+      "category": "production",
+      "slug": "continuous-casting-operator",
+      "aspect": 1.5,
+      "width": 5784,
+      "height": 3856,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/production/continuous-casting-operator-480.webp",
+          "bytes": 17536
+        },
+        {
+          "width": 960,
+          "path": "/media/production/continuous-casting-operator-960.webp",
+          "bytes": 49812
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/continuous-casting-operator-1600.webp",
+          "bytes": 120562
+        }
+      ]
+    },
+    "production/melt-degassing": {
+      "category": "production",
+      "slug": "melt-degassing",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/production/melt-degassing-480.webp",
+          "bytes": 20614
+        },
+        {
+          "width": 960,
+          "path": "/media/production/melt-degassing-960.webp",
+          "bytes": 61150
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/melt-degassing-1600.webp",
+          "bytes": 154122
+        }
+      ]
+    },
+    "production/cast-bar-rollers": {
+      "category": "production",
+      "slug": "cast-bar-rollers",
+      "aspect": 1.5,
+      "width": 6144,
+      "height": 4096,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 960,
+          "path": "/media/production/cast-bar-rollers-960.webp",
+          "bytes": 47600
+        },
+        {
+          "width": 1600,
+          "path": "/media/production/cast-bar-rollers-1600.webp",
+          "bytes": 132678
+        },
+        {
+          "width": 2000,
+          "path": "/media/production/cast-bar-rollers-2000.webp",
+          "bytes": 193810
+        }
+      ]
+    },
+    "infrastructure/off-gas-ducting": {
+      "category": "infrastructure",
+      "slug": "off-gas-ducting",
+      "aspect": 0.667,
+      "width": 3864,
+      "height": 5796,
+      "color": "#6888b8",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/infrastructure/off-gas-ducting-480.webp",
+          "bytes": 45830
+        },
+        {
+          "width": 960,
+          "path": "/media/infrastructure/off-gas-ducting-960.webp",
+          "bytes": 146612
+        },
+        {
+          "width": 1600,
+          "path": "/media/infrastructure/off-gas-ducting-1600.webp",
+          "bytes": 447352
+        }
+      ]
+    },
+    "infrastructure/foundry-hall-wide": {
+      "category": "infrastructure",
+      "slug": "foundry-hall-wide",
+      "aspect": 0.667,
+      "width": 4096,
+      "height": 6144,
+      "color": "#181818",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/infrastructure/foundry-hall-wide-480.webp",
+          "bytes": 48532
+        },
+        {
+          "width": 960,
+          "path": "/media/infrastructure/foundry-hall-wide-960.webp",
+          "bytes": 135134
+        },
+        {
+          "width": 1600,
+          "path": "/media/infrastructure/foundry-hall-wide-1600.webp",
+          "bytes": 319768
+        }
+      ]
+    },
+    "infrastructure/foundry-hall": {
+      "category": "infrastructure",
+      "slug": "foundry-hall",
+      "aspect": 0.667,
+      "width": 4096,
+      "height": 6144,
+      "color": "#181828",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/infrastructure/foundry-hall-480.webp",
+          "bytes": 42124
+        },
+        {
+          "width": 960,
+          "path": "/media/infrastructure/foundry-hall-960.webp",
+          "bytes": 114972
+        },
+        {
+          "width": 1600,
+          "path": "/media/infrastructure/foundry-hall-1600.webp",
+          "bytes": 256552
+        }
+      ]
+    },
+    "products/brass-billets": {
+      "category": "products",
+      "slug": "brass-billets",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/brass-billets-480.webp",
+          "bytes": 17680
+        },
+        {
+          "width": 960,
+          "path": "/media/products/brass-billets-960.webp",
+          "bytes": 68692
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/brass-billets-1600.webp",
+          "bytes": 202382
+        }
+      ]
+    },
+    "products/brass-round-bars": {
+      "category": "products",
+      "slug": "brass-round-bars",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/brass-round-bars-480.webp",
+          "bytes": 25050
+        },
+        {
+          "width": 960,
+          "path": "/media/products/brass-round-bars-960.webp",
+          "bytes": 96792
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/brass-round-bars-1600.webp",
+          "bytes": 262382
+        }
+      ]
+    },
+    "products/hollow-sections-bundle": {
+      "category": "products",
+      "slug": "hollow-sections-bundle",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/hollow-sections-bundle-480.webp",
+          "bytes": 21224
+        },
+        {
+          "width": 960,
+          "path": "/media/products/hollow-sections-bundle-960.webp",
+          "bytes": 63862
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/hollow-sections-bundle-1600.webp",
+          "bytes": 161678
+        }
+      ]
+    },
+    "products/section-racks": {
+      "category": "products",
+      "slug": "section-racks",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/section-racks-480.webp",
+          "bytes": 29200
+        },
+        {
+          "width": 960,
+          "path": "/media/products/section-racks-960.webp",
+          "bytes": 89452
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/section-racks-1600.webp",
+          "bytes": 218188
+        }
+      ]
+    },
+    "products/brass-rods-bundle": {
+      "category": "products",
+      "slug": "brass-rods-bundle",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/brass-rods-bundle-480.webp",
+          "bytes": 17980
+        },
+        {
+          "width": 960,
+          "path": "/media/products/brass-rods-bundle-960.webp",
+          "bytes": 50372
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/brass-rods-bundle-1600.webp",
+          "bytes": 124266
+        }
+      ]
+    },
+    "products/tube-stack": {
+      "category": "products",
+      "slug": "tube-stack",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#484838",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/tube-stack-480.webp",
+          "bytes": 20836
+        },
+        {
+          "width": 960,
+          "path": "/media/products/tube-stack-960.webp",
+          "bytes": 59502
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/tube-stack-1600.webp",
+          "bytes": 139000
+        }
+      ]
+    },
+    "products/bar-racks-dark": {
+      "category": "products",
+      "slug": "bar-racks-dark",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/bar-racks-dark-480.webp",
+          "bytes": 17204
+        },
+        {
+          "width": 960,
+          "path": "/media/products/bar-racks-dark-960.webp",
+          "bytes": 47316
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/bar-racks-dark-1600.webp",
+          "bytes": 110368
+        }
+      ]
+    },
+    "products/tubes-blue": {
+      "category": "products",
+      "slug": "tubes-blue",
+      "aspect": 1.5,
+      "width": 6144,
+      "height": 4096,
+      "color": "#081828",
+      "sources": [
+        {
+          "width": 960,
+          "path": "/media/products/tubes-blue-960.webp",
+          "bytes": 56678
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/tubes-blue-1600.webp",
+          "bytes": 145098
+        },
+        {
+          "width": 2000,
+          "path": "/media/products/tubes-blue-2000.webp",
+          "bytes": 205260
+        }
+      ]
+    },
+    "products/tubes-blue-detail": {
+      "category": "products",
+      "slug": "tubes-blue-detail",
+      "aspect": 1.5,
+      "width": 5313,
+      "height": 3542,
+      "color": "#181828",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/tubes-blue-detail-480.webp",
+          "bytes": 22690
+        },
+        {
+          "width": 960,
+          "path": "/media/products/tubes-blue-detail-960.webp",
+          "bytes": 71126
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/tubes-blue-detail-1600.webp",
+          "bytes": 178112
+        }
+      ]
+    },
+    "products/tubes-red": {
+      "category": "products",
+      "slug": "tubes-red",
+      "aspect": 1.5,
+      "width": 6144,
+      "height": 4096,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/tubes-red-480.webp",
+          "bytes": 19962
+        },
+        {
+          "width": 960,
+          "path": "/media/products/tubes-red-960.webp",
+          "bytes": 55092
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/tubes-red-1600.webp",
+          "bytes": 131802
+        }
+      ]
+    },
+    "products/tubes-red-detail": {
+      "category": "products",
+      "slug": "tubes-red-detail",
+      "aspect": 1.5,
+      "width": 6144,
+      "height": 4096,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/products/tubes-red-detail-480.webp",
+          "bytes": 14946
+        },
+        {
+          "width": 960,
+          "path": "/media/products/tubes-red-detail-960.webp",
+          "bytes": 43706
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/tubes-red-detail-1600.webp",
+          "bytes": 113648
+        }
+      ]
+    },
+    "products/components-still-life": {
+      "category": "products",
+      "slug": "components-still-life",
+      "aspect": 0.667,
+      "width": 4096,
+      "height": 6144,
+      "color": "#181818",
+      "sources": [
+        {
+          "width": 960,
+          "path": "/media/products/components-still-life-960.webp",
+          "bytes": 100496
+        },
+        {
+          "width": 1600,
+          "path": "/media/products/components-still-life-1600.webp",
+          "bytes": 272772
+        },
+        {
+          "width": 2000,
+          "path": "/media/products/components-still-life-2000.webp",
+          "bytes": 396776
+        }
+      ]
+    },
+    "exhibition/metafo-2015-stand": {
+      "category": "exhibition",
+      "slug": "metafo-2015-stand",
+      "aspect": 1.333,
+      "width": 3264,
+      "height": 2448,
+      "color": "#787878",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/metafo-2015-stand-480.webp",
+          "bytes": 20178
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/metafo-2015-stand-960.webp",
+          "bytes": 52820
+        },
+        {
+          "width": 1600,
+          "path": "/media/exhibition/metafo-2015-stand-1600.webp",
+          "bytes": 196340
+        }
+      ]
+    },
+    "exhibition/metafo-2015-team": {
+      "category": "exhibition",
+      "slug": "metafo-2015-team",
+      "aspect": 1.333,
+      "width": 3264,
+      "height": 2448,
+      "color": "#080818",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/metafo-2015-team-480.webp",
+          "bytes": 25104
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/metafo-2015-team-960.webp",
+          "bytes": 61026
+        },
+        {
+          "width": 1600,
+          "path": "/media/exhibition/metafo-2015-team-1600.webp",
+          "bytes": 158518
+        }
+      ]
+    },
+    "exhibition/metafo-2015-meeting": {
+      "category": "exhibition",
+      "slug": "metafo-2015-meeting",
+      "aspect": 1.333,
+      "width": 3264,
+      "height": 2448,
+      "color": "#a8a8a8",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/metafo-2015-meeting-480.webp",
+          "bytes": 24562
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/metafo-2015-meeting-960.webp",
+          "bytes": 67366
+        },
+        {
+          "width": 1600,
+          "path": "/media/exhibition/metafo-2015-meeting-1600.webp",
+          "bytes": 202126
+        }
+      ]
+    },
+    "exhibition/metafo-2025-team": {
+      "category": "exhibition",
+      "slug": "metafo-2025-team",
+      "aspect": 2.222,
+      "width": 3280,
+      "height": 1476,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/metafo-2025-team-480.webp",
+          "bytes": 17032
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/metafo-2025-team-960.webp",
+          "bytes": 43000
+        },
+        {
+          "width": 1600,
+          "path": "/media/exhibition/metafo-2025-team-1600.webp",
+          "bytes": 91610
+        }
+      ]
+    },
+    "exhibition/metafo-2025-directors": {
+      "category": "exhibition",
+      "slug": "metafo-2025-directors",
+      "aspect": 2.222,
+      "width": 4000,
+      "height": 1800,
+      "color": "#181818",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/metafo-2025-directors-480.webp",
+          "bytes": 14188
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/metafo-2025-directors-960.webp",
+          "bytes": 35366
+        },
+        {
+          "width": 1600,
+          "path": "/media/exhibition/metafo-2025-directors-1600.webp",
+          "bytes": 75630
+        }
+      ]
+    },
+    "exhibition/metafo-2025-stand": {
+      "category": "exhibition",
+      "slug": "metafo-2025-stand",
+      "aspect": 2.222,
+      "width": 3280,
+      "height": 1476,
+      "color": "#181818",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/metafo-2025-stand-480.webp",
+          "bytes": 14060
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/metafo-2025-stand-960.webp",
+          "bytes": 36906
+        },
+        {
+          "width": 1600,
+          "path": "/media/exhibition/metafo-2025-stand-1600.webp",
+          "bytes": 80300
+        }
+      ]
+    },
+    "exhibition/stand-wide": {
+      "category": "exhibition",
+      "slug": "stand-wide",
+      "aspect": 1.333,
+      "width": 1280,
+      "height": 960,
+      "color": "#888878",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/stand-wide-480.webp",
+          "bytes": 26396
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/stand-wide-960.webp",
+          "bytes": 71000
+        }
+      ]
+    },
+    "exhibition/team-brandwall": {
+      "category": "exhibition",
+      "slug": "team-brandwall",
+      "aspect": 1.333,
+      "width": 1280,
+      "height": 960,
+      "color": "#d8d8c8",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/team-brandwall-480.webp",
+          "bytes": 31890
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/team-brandwall-960.webp",
+          "bytes": 94076
+        }
+      ]
+    },
+    "exhibition/brand-rollup": {
+      "category": "exhibition",
+      "slug": "brand-rollup",
+      "aspect": 1.333,
+      "width": 1280,
+      "height": 960,
+      "color": "#d8d8d8",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/brand-rollup-480.webp",
+          "bytes": 20546
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/brand-rollup-960.webp",
+          "bytes": 54694
+        }
+      ]
+    },
+    "exhibition/brand-pattern": {
+      "category": "exhibition",
+      "slug": "brand-pattern",
+      "aspect": 0.75,
+      "width": 960,
+      "height": 1280,
+      "color": "#d8d8c8",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/exhibition/brand-pattern-480.webp",
+          "bytes": 58898
+        },
+        {
+          "width": 960,
+          "path": "/media/exhibition/brand-pattern-960.webp",
+          "bytes": 153778
+        }
+      ]
+    },
+    "quality/control-panel": {
+      "category": "quality",
+      "slug": "control-panel",
+      "aspect": 1.5,
+      "width": 6000,
+      "height": 4000,
+      "color": "#080808",
+      "sources": [
+        {
+          "width": 480,
+          "path": "/media/quality/control-panel-480.webp",
+          "bytes": 24326
+        },
+        {
+          "width": 960,
+          "path": "/media/quality/control-panel-960.webp",
+          "bytes": 63470
+        },
+        {
+          "width": 1600,
+          "path": "/media/quality/control-panel-1600.webp",
+          "bytes": 139984
+        }
+      ]
+    }
+  }
+}

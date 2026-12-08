@@ -1,0 +1,442 @@
+// Prisma schema for Zouchan Copper Industries.
+// Local development uses SQLite (zero setup). Production PostgreSQL support is
+// documented in docs/DEPLOYMENT.md — the schema deliberately avoids enums and
+// scalar lists so switching `provider` to "postgresql" needs no model changes.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Access control
+// ---------------------------------------------------------------------------
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  name        String
+  description String?
+  isSystem    Boolean          @default(false)
+  users       User[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Permission {
+  id              String           @id @default(cuid())
+  key             String           @unique
+  label           String
+  group           String
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now())
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  roleId       String
+  role         Role          @relation(fields: [roleId], references: [id])
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  sessions     Session[]
+  articles     Article[]
+  quoteNotes   QuoteNote[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  @@index([roleId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue
+// ---------------------------------------------------------------------------
+
+model Category {
+  id           String                @id @default(cuid())
+  slug         String                @unique
+  sortOrder    Int                   @default(0)
+  isActive     Boolean               @default(true)
+  products     Product[]
+  translations CategoryTranslation[]
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+}
+
+model CategoryTranslation {
+  id          String   @id @default(cuid())
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale      String
+  name        String
+  description String?
+
+  @@unique([categoryId, locale])
+  @@index([locale])
+}
+
+model Product {
+  id            String               @id @default(cuid())
+  slug          String               @unique
+  categoryId    String?
+  category      Category?            @relation(fields: [categoryId], references: [id])
+  alloyCode     String?
+  status        String               @default("published") // published | draft | archived
+  isFeatured    Boolean              @default(false)
+  sortOrder     Int                  @default(0)
+  heroImage     String?
+  gallery       String? // JSON array of image paths
+  datasheetPath String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  deletedAt     DateTime?
+  translations  ProductTranslation[]
+  specs         ProductSpec[]
+  quoteRequests QuoteRequest[]
+
+  @@index([categoryId])
+  @@index([status])
+}
+
+model ProductTranslation {
+  id               String  @id @default(cuid())
+  productId        String
+  product          Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  locale           String
+  name             String
+  shortDescription String?
+  description      String?
+  applications     String?
+  dimensions       String?
+  standards        String?
+  seoTitle         String?
+  seoDescription   String?
+  status           String  @default("missing") // completed | draft | needs_review | missing
+
+  @@unique([productId, locale])
+  @@index([locale])
+}
+
+model ProductSpec {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  group     String // chemical | mechanical
+  label     String
+  symbol    String?
+  minValue  Float?
+  maxValue  Float?
+  value     String?
+  unit      String?
+  sortOrder Int     @default(0)
+}
+
+// ---------------------------------------------------------------------------
+// Editorial content
+// ---------------------------------------------------------------------------
+
+model Article {
+  id           String                @id @default(cuid())
+  slug         String                @unique
+  categoryId   String?
+  category     ArticleCategory?      @relation(fields: [categoryId], references: [id])
+  authorId     String?
+  author       User?                 @relation(fields: [authorId], references: [id])
+  coverImage   String?
+  status       String                @default("draft") // draft | scheduled | published | archived
+  publishedAt  DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  deletedAt    DateTime?
+  translations ArticleTranslation[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+}
+
+model ArticleTranslation {
+  id             String  @id @default(cuid())
+  articleId      String
+  article        Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  locale         String
+  title          String
+  excerpt        String?
+  content        String?
+  tags           String?
+  seoTitle       String?
+  seoDescription String?
+  status         String  @default("missing")
+
+  @@unique([articleId, locale])
+  @@index([locale])
+}
+
+model ArticleCategory {
+  id           String                     @id @default(cuid())
+  slug         String                     @unique
+  translations ArticleCategoryTranslation[]
+  articles     Article[]
+  createdAt    DateTime                   @default(now())
+}
+
+model ArticleCategoryTranslation {
+  id         String          @id @default(cuid())
+  categoryId String
+  category   ArticleCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  locale     String
+  name       String
+  status     String          @default("missing")
+
+  @@unique([categoryId, locale])
+}
+
+model Page {
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  isPublished  Boolean           @default(true)
+  sortOrder    Int               @default(0)
+  translations PageTranslation[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+model PageTranslation {
+  id             String  @id @default(cuid())
+  pageId         String
+  page           Page    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  locale         String
+  title          String
+  content        String
+  seoTitle       String?
+  seoDescription String?
+  status         String  @default("missing")
+
+  @@unique([pageId, locale])
+}
+
+// ---------------------------------------------------------------------------
+// Media & gallery
+// ---------------------------------------------------------------------------
+
+model Media {
+  id           String        @id @default(cuid())
+  filename     String
+  path         String
+  category     String        @default("general")
+  mime         String
+  size         Int
+  width        Int?
+  height       Int?
+  /** JSON: [{ width: number, path: string }] responsive variants */
+  variants     String?
+  altFa        String?
+  altEn        String?
+  altTr        String?
+  galleryItems GalleryItem[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([category])
+}
+
+model Gallery {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  titleFa   String?
+  titleEn   String?
+  titleTr   String?
+  isActive  Boolean       @default(true)
+  items     GalleryItem[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model GalleryItem {
+  id         String  @id @default(cuid())
+  galleryId  String
+  gallery    Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  mediaId    String
+  media      Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  captionFa  String?
+  captionEn  String?
+  captionTr  String?
+  sortOrder  Int     @default(0)
+}
+
+// ---------------------------------------------------------------------------
+// Commercial requests
+// ---------------------------------------------------------------------------
+
+model QuoteRequest {
+  id           String            @id @default(cuid())
+  trackingCode String            @unique
+  status       String            @default("new") // new | reviewing | quoted | negotiating | approved | rejected | completed
+  locale       String            @default("en")
+  fullName     String
+  company      String
+  email        String
+  phone        String
+  country      String
+  productId    String?
+  product      Product?          @relation(fields: [productId], references: [id])
+  productName  String?
+  alloyGrade   String?
+  shape        String?
+  diameter     String?
+  length       String?
+  quantity     String?
+  unit         String?
+  requirements String?
+  attachments  QuoteAttachment[]
+  notes        QuoteNote[]
+  ip           String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model QuoteAttachment {
+  id             String       @id @default(cuid())
+  quoteRequestId String
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  filename       String
+  path           String
+  mime           String
+  size           Int
+  createdAt      DateTime     @default(now())
+}
+
+model QuoteNote {
+  id             String       @id @default(cuid())
+  quoteRequestId String
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id])
+  body           String
+  isInternal     Boolean      @default(true)
+  statusChange   String?
+  createdAt      DateTime     @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  type      String   @default("contact") // contact | cooperation | agency | career
+  name      String
+  company   String?
+  email     String
+  phone     String?
+  country   String?
+  subject   String
+  message   String
+  locale    String   @default("en")
+  status    String   @default("new") // new | read | replied | archived
+  ip        String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Platform
+// ---------------------------------------------------------------------------
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String // JSON encoded
+  group     String   @default("general")
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model NavigationItem {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  href      String
+  location  String   @default("header") // header | footer-primary | footer-secondary
+  labelFa   String
+  labelEn   String
+  labelTr   String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  meta      String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  questionFa String
+  questionEn String
+  questionTr String
+  answerFa   String
+  answerEn   String
+  answerTr   String
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  titleFa   String
+  titleEn   String
+  titleTr   String
+  summaryFa String?
+  summaryEn String?
+  summaryTr String?
+  location  String?
+  startDate DateTime?
+  endDate   DateTime?
+  coverImage String?
+  externalUrl String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

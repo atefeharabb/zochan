@@ -1,0 +1,83 @@
+name: Deploy static site to GitHub Pages
+
+# Builds a read-only copy of the public website and publishes it to GitHub Pages.
+# The admin panel, the API and the database need a Node.js host — see
+# docs/GITHUB.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Work out the Pages URLs
+        run: |
+          repository="${GITHUB_REPOSITORY#*/}"
+          if [[ "$repository" == *.github.io ]]; then
+            base=""
+          else
+            base="/$repository"
+          fi
+          owner="${GITHUB_REPOSITORY%/*}"
+          {
+            echo "NEXT_PUBLIC_BASE_PATH=$base"
+            echo "NEXT_PUBLIC_SITE_URL=https://${owner}.github.io"
+            echo "SITE_URL=https://${owner}.github.io"
+          } >> "$GITHUB_ENV"
+
+      - name: Create the build environment
+        run: |
+          secret="$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")"
+          {
+            echo "DATABASE_URL=\"file:./dev.db\""
+            echo "AUTH_SECRET=\"$secret\""
+            echo "NEXT_PUBLIC_SITE_URL=\"$NEXT_PUBLIC_SITE_URL\""
+            echo "SITE_URL=\"$SITE_URL\""
+          } > .env
+
+      - name: Create and seed the build-time database
+        run: |
+          npx prisma generate
+          npx prisma db push --skip-generate
+          npm run db:seed
+
+      - name: Export the public site
+        run: npm run export:pages
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

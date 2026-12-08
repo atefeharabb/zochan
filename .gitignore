@@ -1,0 +1,59 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# production
+build/
+dist/
+
+# local database (SQLite dev)
+prisma/*.db
+prisma/*.db-journal
+prisma/dev.db*
+
+# environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# uploads (runtime user content)
+public/uploads/*
+!public/uploads/.gitkeep
+.storage/
+
+# generated source media (heavy TIFF/JPG originals stay outside the repo)
+freebuff-source/
+*.TIF
+*.tif
+
+# logs / os
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# internal agent scratch
+.freebuff/
+
+# temporary state of the static GitHub Pages build
+.static-backup/
+
+# raw source photo archive (832 MB; the site uses the optimised copies in public/media)
+/عکس/
+
+# packaged site archive
+*.zip

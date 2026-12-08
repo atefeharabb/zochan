@@ -1,0 +1,53 @@
+{
+  "name": "zouchan-copper-industries",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trilingual corporate website for Zouchan Copper Industries (صنایع مس ذوچن)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "admin:create": "tsx --env-file=.env scripts/create-admin.ts",
+    "media:build": "node scripts/build-media.mjs",
+    "export:pages": "node scripts/export-static.mjs"
+  },
+  "prisma": {
+    "seed": "tsx --env-file=.env prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.3.1",
+    "bcryptjs": "2.4.3",
+    "framer-motion": "11.18.2",
+    "jose": "5.9.6",
+    "lucide-react": "0.474.0",
+    "next": "^15.5.29",
+    "nodemailer": "6.9.16",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "sharp": "0.33.5",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/node": "22.10.7",
+    "@types/nodemailer": "6.4.17",
+    "@types/react": "19.0.7",
+    "@types/react-dom": "19.0.3",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.5.1",
+    "prisma": "6.3.1",
+    "tailwindcss": "3.4.17",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
