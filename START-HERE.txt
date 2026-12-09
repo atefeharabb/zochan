@@ -1,49 +1,47 @@
-صنایع مس ذوچن — بستهٔ هاست
-==========================
+صنایع مس ذوچن — سایت آماده برای هاست سی‌پنل
+دامنه: https://zouchan.com
 
-این پوشه کل برنامه است: سایت سه‌زبانه + فرم‌ها + پنل ادمین.
+این بسته را داخل public_html بگذارید و تمام. Node.js، خط فرمان و ساخت جدول لازم نیست.
 
-هاست باید Node.js ۲۰ یا بالاتر داشته باشد. هاست استاتیک کافی نیست.
 
-------------------------------------------
-اگر هاست سی‌پنل است (Setup Node.js App)
-------------------------------------------
+چهار قدم
+--------
 
-  1) cPanel > Setup Node.js App > CREATE APPLICATION
-       Node.js version   : 20 یا بالاتر
-       Application root  : پوشه‌ای که این فایل‌ها را در آن گذاشته‌اید (مثلاً zouchan)
-       Application URL   : دامنه یا زیردامنه
-       Application startup file : app.js
-     بعد CREATE را بزنید.
+1) cPanel -> File Manager -> پوشه public_html
+   فایل قدیمی index.html را پاک کنید.
 
-  2) همان صفحه: دکمهٔ "Run NPM Install" را بزنید
-     (یا در Terminal سی‌پنل: npm install --include=dev)
+2) فایل هاست.zip را آپلود کنید، روی آن راست‌کلیک -> Extract.
+   فایل‌ها باید مستقیم داخل public_html باشند:
+     public_html/index.html
+     public_html/api.php
+     public_html/admin/
+     public_html/data/
+   بعد از Extract، خود فایل زیپ را پاک کنید.
 
-  3) در Terminal سی‌پنل، داخل همان پوشه:
-       node hosting/set-env.mjs --site-url=https://example.com
-       npx prisma generate
-       npm run db:push
-       npm run db:seed
-       npm run build
+3) راست‌کلیک روی پوشه data -> Change Permissions -> 755
+   (باید قابل نوشتن باشد، وگرنه دیتابیس ساخته نمی‌شود)
 
-  4) در همان صفحهٔ Setup Node.js App دکمهٔ RESTART را بزنید.
+4) مرورگر: https://zouchan.com/admin/
+   بار اول فرم «ساخت مدیر اول» می‌آید.
+   نام، ایمیل و رمز (حداقل ۱۲ کاراکتر با حرف بزرگ و کوچک و عدد و علامت) بگذارید.
+   تمام. دیتابیس و جدول‌ها خودکار ساخته می‌شوند.
 
-  5) مرورگر: https://example.com/admin/setup
-     نام، ایمیل و یک رمز قوی بدهید. همین صفحه مدیر اول را می‌سازد.
 
-پورت را خود سی‌پنل می‌دهد (متغیر PORT). پورت ثابتی لازم نیست.
+لینک‌ها
+-------
 
-------------------------------------------
-اگر هاست سرور مجازی است
-------------------------------------------
+  سایت        https://zouchan.com
+  پنل ادمین   https://zouchan.com/admin/
 
-  1) node hosting/set-env.mjs --site-url=https://example.com
-  2) bash hosting/deploy.sh          (ویندوز: hosting\start-windows.ps1)
-  3) npm start                       (یا pm2 start hosting/ecosystem.config.cjs)
-  4) در مرورگر: https://example.com/admin/setup
 
-------------------------------------------
+نکته‌های مهم
+------------
 
-بعد از ساخت مدیر، صفحهٔ setup بسته می‌شود و ورود از /admin/login است.
+- رمز پیش‌فرض وجود ندارد. رمز را خودتان در فرم ساخت مدیر می‌گذارید.
+- پیام‌های فرم و استعلام‌ها در data/zouchan.sqlite ذخیره می‌شوند.
+  برای پشتیبان‌گیری همین یک فایل را دانلود کنید.
+- برای HTTPS: cPanel -> SSL/TLS Status -> Run AutoSSL
+- اگر صفحهٔ «دیتابیس باز نشد» آمد: cPanel -> Select PHP Version -> Extensions
+  و pdo_sqlite و sqlite3 را فعال کنید.
 
-راهنمای کامل و عیب‌یابی: docs/HOSTING-FA.md
+راهنمای کامل با عیب‌یابی: docs/HOSTING-FA.md

@@ -16,6 +16,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/fa";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { quoteEndpoint } from "@/lib/forms-api";
 
 type ProductOption = { id: string; slug: string; name: string };
 
@@ -185,7 +186,7 @@ export function QuoteForm({
     if (file) form.set("attachments", file);
 
     try {
-      const response = await fetch("/api/quote", { method: "POST", body: form });
+      const response = await fetch(quoteEndpoint(), { method: "POST", body: form });
       const result = (await response.json()) as { ok: boolean; error?: string; trackingCode?: string };
       if (!response.ok || !result.ok) {
         setServerError(

@@ -2,11 +2,11 @@
 /**
  * Creates (or updates) the .env file for a host.
  *
- *   node hosting/set-env.mjs --site-url=https://example.com
+ *   node hosting/set-env.mjs --site-url=https://zouchan.com
  *
  * - copies .env.example when .env does not exist;
  * - fills AUTH_SECRET with 48 random bytes when it is empty;
- * - writes NEXT_PUBLIC_SITE_URL / SITE_URL when --site-url is given.
+ * - writes NEXT_PUBLIC_SITE_URL / SITE_URL (default https://zouchan.com).
  * The secret value is never printed.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,8 +18,9 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const envPath = join(root, ".env");
 const examplePath = join(root, ".env.example");
 
+const SITE_URL_FALLBACK = "https://zouchan.com";
 const siteUrlArg = process.argv.find((arg) => arg.startsWith("--site-url="));
-let siteUrl = siteUrlArg ? siteUrlArg.slice("--site-url=".length) : "";
+let siteUrl = siteUrlArg ? siteUrlArg.slice("--site-url=".length) : SITE_URL_FALLBACK;
 siteUrl = siteUrl.replace(/\/+$/, "");
 
 if (!existsSync(envPath)) {
@@ -53,14 +54,12 @@ if (/^AUTH_SECRET=""?$/m.test(text) || !/^AUTH_SECRET=.+$/m.test(text)) {
 
 if (siteUrl) {
   if (!/^https?:\/\/[^/\s]+$/.test(siteUrl)) {
-    console.error("--site-url must look like https://example.com (no path, no trailing slash)");
+    console.error("--site-url must look like https://zouchan.com (no path, no trailing slash)");
     process.exit(1);
   }
   setValue("NEXT_PUBLIC_SITE_URL", siteUrl);
   setValue("SITE_URL", siteUrl);
   console.log(`Site URL: ${siteUrl}`);
-} else {
-  console.log("Site URL: not changed (pass --site-url=https://example.com on a real host)");
 }
 
 if (changed) {

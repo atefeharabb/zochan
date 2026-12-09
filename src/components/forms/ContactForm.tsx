@@ -5,6 +5,7 @@ import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { contactEndpoint } from "@/lib/forms-api";
 
 type Type = "contact" | "cooperation" | "agency" | "career";
 
@@ -81,7 +82,7 @@ export function ContactForm({
 
     setStatus("submitting");
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(contactEndpoint(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, consent: true, locale, type }),

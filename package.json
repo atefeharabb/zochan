@@ -17,7 +17,8 @@
     "db:studio": "prisma studio",
     "admin:create": "tsx --env-file=.env scripts/create-admin.ts",
     "media:build": "node scripts/build-media.mjs",
-    "export:pages": "node scripts/export-static.mjs"
+    "export:pages": "node scripts/export-static.mjs",
+    "build:host": "node scripts/build-host-php.mjs"
   },
   "prisma": {
     "seed": "tsx --env-file=.env prisma/seed.ts"

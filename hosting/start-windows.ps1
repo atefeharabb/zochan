@@ -4,7 +4,7 @@ param(
 
 # First-run setup on a Windows host (Node 20+).
 #
-#   powershell -ExecutionPolicy Bypass -File hosting\start-windows.ps1 -SiteUrl https://example.com
+#   powershell -ExecutionPolicy Bypass -File hosting\start-windows.ps1 -SiteUrl https://zouchan.com
 #
 # Installs dependencies, creates .env, creates the database, seeds it and builds.
 $ErrorActionPreference = 'Stop'
@@ -36,4 +36,4 @@ if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
 Write-Host ''
 Write-Host 'Build finished. Start the site with: npm start'
-Write-Host 'Then open https://<your-domain>/admin/setup to create the first administrator.'
+Write-Host 'Then open https://zouchan.com/admin/setup to create the first administrator.'

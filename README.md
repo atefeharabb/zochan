@@ -6,6 +6,20 @@ This is a complete application, not a mock-up: Next.js front end, server actions
 
 ---
 
+## Hosting on cPanel (no Node.js)
+
+The site can run on a normal cPanel host with no Node.js, no terminal and no manual database work:
+
+```bash
+npm run build:host     # builds out/ = static site + PHP backend
+```
+
+Upload the contents of `out/` into `public_html`. `api.php` stores the contact and quote forms in
+a SQLite database that creates its own tables, and `/admin/` is a small PHP panel where the first
+administrator is created on the first visit. Persian guide: [docs/HOSTING-FA.md](docs/HOSTING-FA.md).
+
+---
+
 ## Stack
 
 | Layer | Choice |
@@ -97,6 +111,7 @@ All of these are editable from `/admin` (products → specification rows, qualit
 | `npm run admin:create` | Create / reset a Super Admin from env vars |
 | `npm run media:build` | Rebuild responsive WebP from the source photo folder |
 | `npm run export:pages` | Static export of the public site for GitHub Pages (see `docs/GITHUB.md`) |
+| `npm run build:host` | Static site + PHP backend in `out/`, ready for cPanel `public_html` |
 
 ## GitHub Pages demo
 

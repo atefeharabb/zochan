@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # First-run setup for a Linux host (Node 20+).
 #
-#   bash hosting/deploy.sh --site-url=https://example.com
+#   bash hosting/deploy.sh --site-url=https://zouchan.com
 #
 # Installs dependencies, creates .env, creates the database, seeds it and builds.
 # Safe to run again: it keeps an existing .env and re-running the seed is harmless.
@@ -42,5 +42,5 @@ Run it permanently with pm2:
   pm2 start hosting/ecosystem.config.cjs
   pm2 save && pm2 startup
 
-Then open https://<your-domain>/admin/setup to create the first administrator.
+Then open https://zouchan.com/admin/setup to create the first administrator.
 TXT

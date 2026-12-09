@@ -7,6 +7,11 @@ This project runs on Node.js with a database, so it is **not** a static site. Gi
 
 The admin console, the quote/contact forms and the database need a real host; see [DEPLOYMENT.md](DEPLOYMENT.md).
 
+For a plain cPanel host there is a second build that needs no Node.js: `npm run build:host` writes the
+static site plus a small PHP backend to `out/`. That build has its own admin panel at `/admin/` and
+its own SQLite database. Guide: [HOSTING-FA.md](HOSTING-FA.md). GitHub Pages still serves only files,
+so the Pages demo has no forms and no admin panel.
+
 ---
 
 ## 1. Create the repository
