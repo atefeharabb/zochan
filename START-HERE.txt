@@ -1,0 +1,49 @@
+صنایع مس ذوچن — بستهٔ هاست
+==========================
+
+این پوشه کل برنامه است: سایت سه‌زبانه + فرم‌ها + پنل ادمین.
+
+هاست باید Node.js ۲۰ یا بالاتر داشته باشد. هاست استاتیک کافی نیست.
+
+------------------------------------------
+اگر هاست سی‌پنل است (Setup Node.js App)
+------------------------------------------
+
+  1) cPanel > Setup Node.js App > CREATE APPLICATION
+       Node.js version   : 20 یا بالاتر
+       Application root  : پوشه‌ای که این فایل‌ها را در آن گذاشته‌اید (مثلاً zouchan)
+       Application URL   : دامنه یا زیردامنه
+       Application startup file : app.js
+     بعد CREATE را بزنید.
+
+  2) همان صفحه: دکمهٔ "Run NPM Install" را بزنید
+     (یا در Terminal سی‌پنل: npm install --include=dev)
+
+  3) در Terminal سی‌پنل، داخل همان پوشه:
+       node hosting/set-env.mjs --site-url=https://example.com
+       npx prisma generate
+       npm run db:push
+       npm run db:seed
+       npm run build
+
+  4) در همان صفحهٔ Setup Node.js App دکمهٔ RESTART را بزنید.
+
+  5) مرورگر: https://example.com/admin/setup
+     نام، ایمیل و یک رمز قوی بدهید. همین صفحه مدیر اول را می‌سازد.
+
+پورت را خود سی‌پنل می‌دهد (متغیر PORT). پورت ثابتی لازم نیست.
+
+------------------------------------------
+اگر هاست سرور مجازی است
+------------------------------------------
+
+  1) node hosting/set-env.mjs --site-url=https://example.com
+  2) bash hosting/deploy.sh          (ویندوز: hosting\start-windows.ps1)
+  3) npm start                       (یا pm2 start hosting/ecosystem.config.cjs)
+  4) در مرورگر: https://example.com/admin/setup
+
+------------------------------------------
+
+بعد از ساخت مدیر، صفحهٔ setup بسته می‌شود و ورود از /admin/login است.
+
+راهنمای کامل و عیب‌یابی: docs/HOSTING-FA.md

@@ -55,6 +55,7 @@ ADMIN_EMAIL=you@company.com ADMIN_PASSWORD='a-strong-passphrase' npm run admin:c
 | [docs/ADMIN.md](docs/ADMIN.md) | Day-to-day use of the console, roles, content workflow |
 | [docs/IMAGES.md](docs/IMAGES.md) | Where every real photograph is used and how to add more |
 | [docs/GITHUB.md](docs/GITHUB.md) | Publishing the repository and the read-only GitHub Pages demo |
+| [docs/HOSTING-FA.md](docs/HOSTING-FA.md) | راهنمای فارسی: گذاشتن سایت روی هاست و بالا آوردن صفحهٔ ادمین |
 
 ## Project structure
 

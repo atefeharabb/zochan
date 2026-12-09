@@ -1,0 +1,23 @@
+# systemd unit for the Zouchan site.
+# Copy to /etc/systemd/system/zouchan.service, change User/WorkingDirectory, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now zouchan
+#   sudo journalctl -u zouchan -f
+
+[Unit]
+Description=Zouchan Copper Industries website
+After=network.target
+
+[Service]
+Type=simple
+User=zouchan
+WorkingDirectory=/srv/zouchan
+EnvironmentFile=/srv/zouchan/.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
