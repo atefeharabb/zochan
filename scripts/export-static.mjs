@@ -137,6 +137,52 @@ function runBuild() {
   return result.status ?? 1;
 }
 
+/**
+ * The static export has one root layout, so Next.js writes lang="fa-IR" dir="rtl"
+ * on every page. The page itself corrects this with a small script, but the raw
+ * HTML would still be Persian for /en/ and /tr/ until that script runs. Rewrite
+ * the <html> tag of each page from its folder, so English and Turkish are left
+ * to right from the first byte and without JavaScript.
+ */
+const DOCUMENT_LOCALES = {
+  fa: { lang: "fa", dir: "rtl" },
+  en: { lang: "en", dir: "ltr" },
+  tr: { lang: "tr", dir: "ltr" },
+};
+
+async function fixDocumentLocale(dir, prefix = "") {
+  let changed = 0;
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (entry.name === "_next") continue;
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      changed += await fixDocumentLocale(full, rel);
+      continue;
+    }
+    if (!entry.name.endsWith(".html")) continue;
+
+    const top = rel.split("/")[0];
+    const locale = DOCUMENT_LOCALES[top];
+    if (!locale) continue;
+
+    const html = await readFile(full, "utf8");
+    const next = html.replace(/<html\b[^>]*>/, (tag) => {
+      let out = tag;
+      if (/\slang="[^"]*"/.test(out)) out = out.replace(/\slang="[^"]*"/, ` lang="${locale.lang}"`);
+      else out = out.replace(/^<html/, `<html lang="${locale.lang}"`);
+      if (/\sdir="[^"]*"/.test(out)) out = out.replace(/\sdir="[^"]*"/, ` dir="${locale.dir}"`);
+      else out = out.replace(/^<html/, `<html dir="${locale.dir}"`);
+      return out;
+    });
+    if (next !== html) {
+      await writeFile(full, next, "utf8");
+      changed += 1;
+    }
+  }
+  return changed;
+}
+
 async function countHtml(dir) {
   let total = 0;
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -172,7 +218,9 @@ async function main() {
   // GitHub Pages serves through Jekyll unless this marker exists, and Jekyll
   // ignores the _next directory that holds all scripts and styles.
   await writeFile(path.join(outDir, ".nojekyll"), "");
+  const relocalised = await fixDocumentLocale(outDir);
   const pages = await countHtml(outDir);
+  console.log(`Document language fixed on ${relocalised} locale pages.`);
   console.log(`Static export ready: out/ (${pages} HTML pages, base path "${basePath || "/"}")`);
 }
 
