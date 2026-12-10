@@ -422,7 +422,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </Section>
 
       {/* --------------------------------------------------------------- gallery */}
-      <Section tone="muted" className="pb-0 sm:pb-0 lg:pb-0">
+      <Section tone="muted" className="pb-16 sm:pb-20 lg:pb-24">
         <Shell>
           <SectionHeading
             eyebrow={dict.home.gallery.eyebrow}
@@ -436,8 +436,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             images={stripImages}
             href={`/${locale}/gallery`}
             ctaLabel={dict.home.gallery.cta}
-            previousLabel={dict.actions.previousImage}
-            nextLabel={dict.actions.nextImage}
             openLabel={dict.actions.openImage}
           />
         </div>

@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Images } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ArrowUpRight, Images } from "lucide-react";
 
 export type StripImage = {
   key: string;
@@ -20,18 +19,16 @@ type Props = {
   images: StripImage[];
   href: string;
   ctaLabel: string;
-  previousLabel: string;
-  nextLabel: string;
   openLabel: string;
 };
 
 /**
  * Horizontal gallery strip with a depth effect. Touch and trackpad scroll it
- * natively (CSS scroll-snap); a mouse can drag it; the arrow buttons move one
- * card at a time. The 3D transform follows the scroll position, so it costs no
- * timers and stays smooth on phones.
+ * natively (CSS scroll-snap) and a mouse can drag it; three cards sit side by
+ * side on a wide screen. The 3D transform follows the scroll position, so it
+ * costs no timers and stays smooth on phones.
  */
-export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabel, openLabel }: Props) {
+export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
   const dragRef = useRef<{ startX: number; startLeft: number; moved: boolean } | null>(null);
@@ -57,13 +54,13 @@ export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabe
         continue;
       }
 
-      const rotate = clamped * -13;
-      const scale = Math.max(0.8, 1 - Math.abs(clamped) * 0.16);
-      const depth = -Math.abs(clamped) * 70;
+      const rotate = clamped * -11;
+      const scale = Math.max(0.82, 1 - Math.abs(clamped) * 0.14);
+      const depth = -Math.abs(clamped) * 60;
       child.style.transform = `perspective(1500px) rotateY(${rotate.toFixed(2)}deg) translateZ(${depth.toFixed(
         1
       )}px) scale(${scale.toFixed(3)})`;
-      child.style.opacity = Math.max(0.55, 1 - Math.abs(clamped) * 0.35).toFixed(3);
+      child.style.opacity = Math.max(0.58, 1 - Math.abs(clamped) * 0.3).toFixed(3);
     }
   }, []);
 
@@ -85,16 +82,6 @@ export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabe
     };
   }, [schedule]);
 
-  const step = (direction: 1 | -1) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const first = track.firstElementChild as HTMLElement | null;
-    const gap = 16;
-    const amount = (first?.offsetWidth ?? 320) + gap;
-    const rtl = document.documentElement.dir === "rtl";
-    track.scrollBy({ left: direction * amount * (rtl ? -1 : 1), behavior: "smooth" });
-  };
-
   return (
     <div className="relative">
       <div
@@ -103,8 +90,14 @@ export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabe
         aria-label={ctaLabel}
         tabIndex={0}
         onKeyDown={(event) => {
-          if (event.key === "ArrowRight") step(1);
-          if (event.key === "ArrowLeft") step(-1);
+          const track = trackRef.current;
+          if (!track) return;
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          const first = track.firstElementChild as HTMLElement | null;
+          const amount = (first?.offsetWidth ?? 320) + 16;
+          const rtl = document.documentElement.dir === "rtl";
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          track.scrollBy({ left: direction * amount * (rtl ? -1 : 1), behavior: "smooth" });
         }}
         onPointerDown={(event) => {
           if (event.pointerType !== "mouse") return;
@@ -134,13 +127,13 @@ export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabe
             event.stopPropagation();
           }
         }}
-        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-6 pt-2 outline-none focus-visible:ring-2 focus-visible:ring-copper-500/60 sm:px-8 lg:px-10"
+        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-4 pt-2 outline-none focus-visible:ring-2 focus-visible:ring-copper-500/60 sm:px-8 lg:px-10"
         style={{ scrollbarGutter: "stable" }}
       >
         {images.map((image, index) => (
           <div
             key={image.key}
-            className="w-[78vw] shrink-0 snap-center sm:w-[46vw] lg:w-[32vw] xl:w-[27vw]"
+            className="w-[80vw] shrink-0 snap-center sm:w-[44vw] lg:w-[calc((100%-2rem)/3)]"
             style={{ transformStyle: "preserve-3d", willChange: "transform, opacity" }}
           >
             <Link
@@ -154,11 +147,11 @@ export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabe
                 <img
                   src={image.src}
                   srcSet={image.srcSet}
-                  sizes="(max-width: 640px) 78vw, (max-width: 1024px) 46vw, 30vw"
+                  sizes="(max-width: 640px) 80vw, (max-width: 1024px) 44vw, 33vw"
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
-                  loading={index < 3 ? "eager" : "lazy"}
+                  loading={index < 4 ? "eager" : "lazy"}
                   decoding="async"
                   draggable={false}
                   className="h-full w-full select-none object-cover transition-transform duration-700 ease-industrial group-hover:scale-[1.04]"
@@ -187,39 +180,18 @@ export function GalleryStrip3D({ images, href, ctaLabel, previousLabel, nextLabe
       <div className="pointer-events-none absolute inset-y-0 start-0 hidden w-16 bg-gradient-to-r from-slate-50 to-transparent lg:block" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-16 bg-gradient-to-l from-slate-50 to-transparent lg:block" aria-hidden="true" />
 
-      <div className="mt-2 flex items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
         <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
           <Images className="h-3.5 w-3.5" aria-hidden="true" />
           {images.length}
         </span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label={previousLabel}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-navy transition-colors hover:border-navy"
-          >
-            <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label={nextLabel}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-navy transition-colors hover:border-navy"
-          >
-            <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </button>
-          <Link
-            href={href}
-            className={cn(
-              "ms-1 inline-flex h-10 items-center gap-2 rounded-lg bg-navy px-4 text-[12.5px] font-semibold text-white",
-              "transition-colors hover:bg-navy-800"
-            )}
-          >
-            {ctaLabel}
-            <ArrowUpRight className="h-3.5 w-3.5 flip-x" aria-hidden="true" />
-          </Link>
-        </div>
+        <Link
+          href={href}
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-navy px-5 text-[12.5px] font-semibold text-white transition-colors hover:bg-navy-800"
+        >
+          {ctaLabel}
+          <ArrowUpRight className="h-3.5 w-3.5 flip-x" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );
