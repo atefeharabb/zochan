@@ -99,6 +99,41 @@ export async function updateMessageAction(formData: FormData): Promise<void> {
   redirect(`/admin/messages/${id}?saved=1`);
 }
 
+export async function bulkMessageAction(formData: FormData): Promise<void> {
+  const user = await authorize("messages.manage");
+  const ids = formData
+    .getAll("ids")
+    .map((value) => String(value))
+    .filter(Boolean);
+  const op = String(formData.get("op") ?? "");
+
+  if (ids.length === 0) redirect("/admin/messages?error=empty");
+
+  if (op === "delete") {
+    await prisma.contactMessage.deleteMany({ where: { id: { in: ids } } });
+    await logAudit({
+      userId: user.id,
+      action: "message_bulk_deleted",
+      entity: "contactMessage",
+      meta: { count: ids.length },
+    });
+    redirect(`/admin/messages?deleted=${ids.length}`);
+  }
+
+  if (["new", "read", "replied", "archived"].includes(op)) {
+    await prisma.contactMessage.updateMany({ where: { id: { in: ids } }, data: { status: op } });
+    await logAudit({
+      userId: user.id,
+      action: "message_bulk_updated",
+      entity: "contactMessage",
+      meta: { status: op, count: ids.length },
+    });
+    redirect("/admin/messages?saved=1");
+  }
+
+  redirect("/admin/messages?error=op");
+}
+
 export async function deleteMessageAction(formData: FormData): Promise<void> {
   const user = await authorize("messages.manage");
   const id = String(formData.get("id") ?? "");

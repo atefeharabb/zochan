@@ -5,7 +5,7 @@
 :root {
   --font-sans: var(--font-en);
   --font-display: var(--font-en);
-  --shell: 1280px;
+  --shell: 1760px;
   --copper: 249 115 22;
   --navy: 15 23 42;
 }
@@ -35,6 +35,12 @@ html[lang="fa"] {
 
   html[lang="fa"] body {
     line-height: 1.85;
+  }
+
+  /* English and Turkish read left to right: keep every line left aligned. */
+  html[lang="en"] body,
+  html[lang="tr"] body {
+    text-align: left;
   }
 
   h1, h2, h3, h4, h5 {
@@ -159,7 +165,7 @@ html[lang="fa"] {
   }
 
   .prose-industrial {
-    @apply max-w-prose text-[15px] leading-[1.9] text-slate-600;
+    @apply max-w-none text-[15px] leading-[1.9] text-slate-600;
   }
 
   .prose-industrial h2 {

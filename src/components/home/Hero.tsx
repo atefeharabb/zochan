@@ -73,7 +73,7 @@ export function Hero({
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="display mt-6 max-w-3xl text-display-xl text-white"
+              className="display mt-6 max-w-none text-display-xl text-white"
             >
               {title}
             </motion.h1>
@@ -82,7 +82,7 @@ export function Hero({
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 max-w-xl text-[15px] leading-[1.85] text-slate-300 sm:text-[17px]"
+              className="mt-6 max-w-none text-[15px] leading-[1.85] text-slate-300 sm:text-[17px]"
             >
               {subtitle}
             </motion.p>

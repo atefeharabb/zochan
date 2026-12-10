@@ -137,7 +137,7 @@ function zc_can_write(?array $user): bool
     return $user !== null && in_array($user['role'], ['admin', 'manager', 'editor'], true);
 }
 
-if ($user && in_array($action, ['message_status', 'quote_status', 'user_create', 'user_toggle'], true)) {
+if ($user && in_array($action, ['message_status', 'quote_status', 'user_create', 'user_toggle', 'message_bulk', 'message_delete'], true)) {
     if (!zc_csrf_ok()) {
         $errorText = 'درخواست نامعتبر است.';
     } elseif ($action === 'message_status' && $user['role'] !== 'viewer') {
@@ -148,6 +148,38 @@ if ($user && in_array($action, ['message_status', 'quote_status', 'user_create',
             zc_audit((int) $user['id'], 'message_status', 'contact_message', $id);
             $notice = 'وضعیت پیام ذخیره شد.';
         }
+    } elseif ($action === 'message_bulk' && $user['role'] !== 'viewer') {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', (array) ($_POST['ids'] ?? [])),
+            static fn (int $value): bool => $value > 0
+        )));
+        $op = (string) ($_POST['op'] ?? '');
+        if (!$ids) {
+            $errorText = 'هیچ پیامی انتخاب نشده است.';
+        } else {
+            $marks = implode(',', array_fill(0, count($ids), '?'));
+            if ($op === 'delete') {
+                $pdo->prepare("DELETE FROM contact_messages WHERE id IN ($marks)")->execute($ids);
+                zc_audit((int) $user['id'], 'message_bulk_delete', 'contact_message', 0);
+                $notice = count($ids) . ' پیام پاک شد.';
+            } elseif (isset($messageStatuses[$op])) {
+                $pdo->prepare("UPDATE contact_messages SET status = ? WHERE id IN ($marks)")
+                    ->execute(array_merge([$op], $ids));
+                zc_audit((int) $user['id'], 'message_bulk_status', 'contact_message', 0);
+                $notice = 'وضعیت ' . count($ids) . ' پیام به «' . $messageStatuses[$op] . '» تغییر کرد.';
+            } else {
+                $errorText = 'عملیات نامعتبر است.';
+            }
+        }
+        $view = 'messages';
+    } elseif ($action === 'message_delete' && $user['role'] !== 'viewer') {
+        $id = (int) ($_POST['id'] ?? 0);
+        if ($id > 0) {
+            $pdo->prepare('DELETE FROM contact_messages WHERE id = ?')->execute([$id]);
+            zc_audit((int) $user['id'], 'message_delete', 'contact_message', $id);
+            $notice = 'پیام پاک شد.';
+        }
+        $view = 'messages';
     } elseif ($action === 'quote_status' && $user['role'] !== 'viewer') {
         $status = (string) ($_POST['status'] ?? '');
         if (isset($quoteStatuses[$status])) {
@@ -253,6 +285,35 @@ dd{margin:0}
 .stat span{color:var(--muted);font-size:12.5px}
 .rtl-ltr{direction:ltr;text-align:left;font-family:ui-monospace,monospace}
 .empty{padding:26px;text-align:center;color:var(--muted)}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bulk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bulk .grow{flex:1;min-width:170px}
+.bulk label{margin:0}
+.pick{width:18px;height:18px;accent-color:var(--copper)}
+.check-col{width:38px}
+@media (max-width:760px){
+  header{padding:12px 14px;gap:10px}
+  header nav{display:flex;flex-wrap:wrap;gap:6px 0}
+  header a{margin-inline-end:10px;font-size:12.5px}
+  main{padding:16px 12px 48px}
+  .card{padding:16px 14px;border-radius:12px}
+  dl{grid-template-columns:1fr;gap:2px}
+  dt{margin-top:10px}
+  h1{font-size:18px}
+  th,td{padding:8px 6px;font-size:12.5px}
+  table{min-width:640px}
+  button{padding:10px 14px;font-size:12.5px}
+  .bulk .grow{width:100%}
+  /* The messages table becomes a list of rows on a phone. */
+  .msg-table{min-width:0}
+  .msg-table thead{display:none}
+  .msg-table tr{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .msg-table td{display:block;border:0;padding:0;grid-column:2}
+  .msg-table td.check-col{grid-row:1 / span 4;grid-column:1;padding-top:3px}
+  .msg-table td.date{direction:ltr;text-align:right;font-size:11.5px;color:var(--muted)}
+  .msg-table td.subj{font-weight:600;color:#16212e;margin-top:2px}
+  .msg-table td.type,.msg-table td.state,.msg-table td.act{display:inline-block;width:auto;margin-top:4px;margin-inline-end:12px;font-size:12px}
+}
 </style></head><body>';
 
     if ($showNav && $user) {
@@ -318,20 +379,55 @@ if ($errorText !== '') {
 
 if ($view === 'messages') {
     $rows = $pdo->query('SELECT * FROM contact_messages ORDER BY created_at DESC, id DESC LIMIT 300')->fetchAll();
+    $canWrite = $user['role'] !== 'viewer';
     $body = $nav . '<div class="card"><h1>پیام‌های فرم تماس</h1>';
     if (!$rows) {
         $body .= '<p class="empty">هنوز پیامی ثبت نشده است.</p>';
     } else {
-        $body .= '<table><thead><tr><th>تاریخ</th><th>فرستنده</th><th>موضوع</th><th>نوع</th><th>وضعیت</th><th></th></tr></thead><tbody>';
-        foreach ($rows as $row) {
-            $body .= '<tr><td class="rtl-ltr">' . zc_e(substr((string) $row['created_at'], 0, 16)) . '</td>'
-                . '<td>' . zc_e($row['name']) . '<div class="muted" dir="ltr">' . zc_e($row['email']) . '</div></td>'
-                . '<td>' . zc_e($row['subject']) . '</td>'
-                . '<td>' . zc_e($row['type']) . '</td>'
-                . '<td><span class="badge">' . zc_e($messageStatuses[$row['status']] ?? $row['status']) . '</span></td>'
-                . '<td><a href="' . zc_e($base) . '/index.php?view=message&id=' . (int) $row['id'] . '">بازکردن</a></td></tr>';
+        $body .= '<form method="post" id="bulk-form">'
+            . '<input type="hidden" name="csrf" value="' . zc_e(zc_csrf_token()) . '">'
+            . '<input type="hidden" name="action" value="message_bulk">'
+            . '<div class="bulk">';
+        if ($canWrite) {
+            $body .= '<label style="display:inline-flex;align-items:center;gap:8px">'
+                . '<input class="pick" type="checkbox" data-check-all> انتخاب همه</label>';
         }
-        $body .= '</tbody></table>';
+        $body .= '<span class="grow muted" data-count>هیچ پیامی انتخاب نشده</span>';
+        if ($canWrite) {
+            $body .= '<button type="submit" name="op" value="read">خوانده‌شده</button>'
+                . '<button type="submit" name="op" value="archived" class="ghost">بایگانی</button>'
+                . '<button type="submit" name="op" value="delete" class="danger"'
+                . ' onclick="return confirm(\'پیام‌های انتخاب‌شده پاک شوند؟ این کار برگشت‌پذیر نیست.\')">'
+                . 'پاک کردن انتخاب‌شده‌ها</button>';
+        }
+        $body .= '</div><div class="table-wrap"><table class="msg-table"><thead><tr>';
+        if ($canWrite) {
+            $body .= '<th class="check-col"></th>';
+        }
+        $body .= '<th>تاریخ</th><th>فرستنده</th><th>موضوع</th><th>نوع</th><th>وضعیت</th><th></th></tr></thead><tbody>';
+        foreach ($rows as $row) {
+            $body .= '<tr>';
+            if ($canWrite) {
+                $body .= '<td class="check-col"><input class="pick" type="checkbox" name="ids[]" value="'
+                    . (int) $row['id'] . '" aria-label="انتخاب پیام"></td>';
+            }
+            $body .= '<td class="date rtl-ltr">' . zc_e(substr((string) $row['created_at'], 0, 16)) . '</td>'
+                . '<td class="who">' . zc_e($row['name']) . '<div class="muted" dir="ltr">' . zc_e($row['email']) . '</div></td>'
+                . '<td class="subj">' . zc_e($row['subject']) . '</td>'
+                . '<td class="type">' . zc_e($row['type']) . '</td>'
+                . '<td class="state"><span class="badge">' . zc_e($messageStatuses[$row['status']] ?? $row['status']) . '</span></td>'
+                . '<td class="act"><a href="' . zc_e($base) . '/index.php?view=message&id=' . (int) $row['id'] . '">بازکردن</a></td></tr>';
+        }
+        $body .= '</tbody></table></div></form>'
+            . '<script>(function(){var f=document.getElementById("bulk-form");if(!f){return;}'
+            . 'var all=f.querySelector("[data-check-all]");'
+            . 'var boxes=f.querySelectorAll(\'input[name="ids[]"]\');'
+            . 'var count=f.querySelector("[data-count]");'
+            . 'function sync(){var n=f.querySelectorAll(\'input[name="ids[]"]:checked\').length;'
+            . 'if(count){count.textContent=n?(n+" پیام انتخاب شده"):"هیچ پیامی انتخاب نشده";}'
+            . 'if(all){all.checked=n>0&&n===boxes.length;}}'
+            . 'if(all){all.addEventListener("change",function(){boxes.forEach(function(b){b.checked=all.checked;});sync();});}'
+            . 'boxes.forEach(function(b){b.addEventListener("change",sync);});sync();})();</script>';
     }
     $body .= '</div>';
 }
@@ -365,7 +461,12 @@ if ($view === 'message') {
         foreach ($messageStatuses as $key => $label) {
             $body .= '<option value="' . zc_e($key) . '"' . ($row['status'] === $key ? ' selected' : '') . '>' . zc_e($label) . '</option>';
         }
-        $body .= '</select></div><button type="submit">ذخیره</button></form>';
+        $body .= '</select></div><button type="submit">ذخیره</button></form>'
+            . '<form method="post" style="margin-top:12px" onsubmit="return confirm(\'این پیام پاک شود؟ این کار برگشت‌پذیر نیست.\')">'
+            . '<input type="hidden" name="csrf" value="' . zc_e(zc_csrf_token()) . '">'
+            . '<input type="hidden" name="action" value="message_delete">'
+            . '<input type="hidden" name="id" value="' . (int) $row['id'] . '">'
+            . '<button type="submit" class="danger">پاک کردن این پیام</button></form>';
     }
 
     $body .= '<p style="margin-top:18px"><a href="' . zc_e($base) . '/index.php?view=messages">بازگشت به فهرست</a></p></div>';
@@ -380,7 +481,7 @@ if ($view === 'quotes') {
     if (!$rows) {
         $body .= '<p class="empty">هنوز استعلامی ثبت نشده است.</p>';
     } else {
-        $body .= '<table><thead><tr><th>تاریخ</th><th>کد رهگیری</th><th>خریدار</th><th>محصول</th><th>وضعیت</th><th></th></tr></thead><tbody>';
+        $body .= '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>کد رهگیری</th><th>خریدار</th><th>محصول</th><th>وضعیت</th><th></th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $body .= '<tr><td class="rtl-ltr">' . zc_e(substr((string) $row['created_at'], 0, 16)) . '</td>'
                 . '<td class="rtl-ltr">' . zc_e($row['tracking_code']) . '</td>'
@@ -390,7 +491,7 @@ if ($view === 'quotes') {
                 . '<td><span class="badge">' . zc_e($quoteStatuses[$row['status']] ?? $row['status']) . '</span></td>'
                 . '<td><a href="' . zc_e($base) . '/index.php?view=quote&id=' . (int) $row['id'] . '">بازکردن</a></td></tr>';
         }
-        $body .= '</tbody></table>';
+        $body .= '</tbody></table></div>';
     }
     $body .= '</div>';
 }
@@ -454,7 +555,7 @@ if ($view === 'quote') {
 
 if ($view === 'users') {
     $rows = $pdo->query('SELECT id, email, name, role, is_active, created_at, last_login_at FROM users ORDER BY id')->fetchAll();
-    $body = $nav . '<div class="card"><h1>کاربران پنل</h1><table><thead><tr><th>نام</th><th>ایمیل</th><th>نقش</th><th>وضعیت</th><th>آخرین ورود</th><th></th></tr></thead><tbody>';
+    $body = $nav . '<div class="card"><h1>کاربران پنل</h1><div class="table-wrap"><table><thead><tr><th>نام</th><th>ایمیل</th><th>نقش</th><th>وضعیت</th><th>آخرین ورود</th><th></th></tr></thead><tbody>';
     foreach ($rows as $row) {
         $body .= '<tr><td>' . zc_e($row['name']) . '</td>'
             . '<td class="rtl-ltr">' . zc_e($row['email']) . '</td>'
@@ -469,7 +570,7 @@ if ($view === 'users') {
         }
         $body .= '</td></tr>';
     }
-    $body .= '</tbody></table>';
+    $body .= '</tbody></table></div>';
 
     $body .= '<h2 style="margin-top:26px">افزودن کاربر</h2><form method="post">'
         . '<input type="hidden" name="csrf" value="' . zc_e(zc_csrf_token()) . '">'
@@ -504,26 +605,26 @@ if ($view === 'dashboard') {
     if (!$latestQuotes) {
         $body .= '<p class="empty">هنوز استعلامی نیست.</p>';
     } else {
-        $body .= '<table><tbody>';
+        $body .= '<div class="table-wrap"><table><tbody>';
         foreach ($latestQuotes as $row) {
             $body .= '<tr><td class="rtl-ltr">' . zc_e($row['tracking_code']) . '</td><td>' . zc_e($row['company']) . '</td>'
                 . '<td><span class="badge">' . zc_e($quoteStatuses[$row['status']] ?? $row['status']) . '</span></td>'
                 . '<td><a href="' . zc_e($base) . '/index.php?view=quote&id=' . (int) $row['id'] . '">بازکردن</a></td></tr>';
         }
-        $body .= '</tbody></table>';
+        $body .= '</tbody></table></div>';
     }
 
     $body .= '</div><div class="card"><h2>آخرین پیام‌ها</h2>';
     if (!$latestMessages) {
         $body .= '<p class="empty">هنوز پیامی نیست.</p>';
     } else {
-        $body .= '<table><tbody>';
+        $body .= '<div class="table-wrap"><table><tbody>';
         foreach ($latestMessages as $row) {
             $body .= '<tr><td>' . zc_e($row['name']) . '</td><td>' . zc_e($row['subject']) . '</td>'
                 . '<td><span class="badge">' . zc_e($messageStatuses[$row['status']] ?? $row['status']) . '</span></td>'
                 . '<td><a href="' . zc_e($base) . '/index.php?view=message&id=' . (int) $row['id'] . '">بازکردن</a></td></tr>';
         }
-        $body .= '</tbody></table>';
+        $body .= '</tbody></table></div>';
     }
     $body .= '</div><p class="muted">وضعیت سیستم: PHP ' . zc_e(PHP_VERSION) . ' — دیتابیس SQLite ساخته شد.</p>';
 }

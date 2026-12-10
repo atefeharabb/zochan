@@ -68,7 +68,7 @@ export function PageHero({
           </nav>
         ) : null}
 
-        <div className="max-w-3xl">
+        <div className="w-full max-w-none">
           {eyebrow ? (
             <p className="eyebrow eyebrow-light">
               <span className="sr-only">—</span>
@@ -76,7 +76,7 @@ export function PageHero({
             </p>
           ) : null}
           <h1 className="display mt-4 text-display-lg text-white">{title}</h1>
-          {lead ? <p className="mt-5 max-w-2xl text-[15px] leading-[1.85] text-slate-300 sm:text-base">{lead}</p> : null}
+          {lead ? <p className="mt-5 max-w-none text-[15px] leading-[1.85] text-slate-300 sm:text-base">{lead}</p> : null}
         </div>
 
         {children ? <div className="mt-8">{children}</div> : null}

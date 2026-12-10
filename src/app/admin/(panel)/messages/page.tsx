@@ -5,6 +5,8 @@ import { requirePermission } from "@/server/auth";
 import { formatDate } from "@/i18n/config";
 import { CONTACT_STATUS_LABELS, CONTACT_STATUSES, type ContactStatus } from "@/server/status";
 import { Banner } from "@/components/admin/AdminUI";
+import { MessageBulkToolbar } from "@/components/admin/MessageBulkToolbar";
+import { bulkMessageAction } from "@/app/admin/actions/commercial";
 
 export const metadata: Metadata = { title: "Messages", robots: { index: false } };
 
@@ -40,7 +42,18 @@ export default async function AdminMessagesPage({
         </p>
       </header>
 
-      <Banner ok message={saved ? "Message updated." : deleted ? "Message deleted." : undefined} />
+      <Banner
+        ok
+        message={
+          saved
+            ? "Selection updated."
+            : deleted
+              ? Number(deleted) > 1
+                ? `${deleted} messages deleted.`
+                : "Message deleted."
+              : undefined
+        }
+      />
       <Banner message={error ? `Action failed: ${error}` : undefined} />
 
       <div className="flex flex-wrap gap-1.5">
@@ -65,14 +78,25 @@ export default async function AdminMessagesPage({
         ))}
       </div>
 
-      <div className="space-y-2">
-        {messages.length === 0 ? (
-          <p className="rounded-panel border border-dashed border-slate-300 bg-white p-10 text-center text-[13px] text-slate-400">
-            No messages in this view.
-          </p>
-        ) : (
-          messages.map((message) => (
-            <details key={message.id} className="rounded-panel border border-slate-200 bg-white">
+      {messages.length === 0 ? (
+        <p className="rounded-panel border border-dashed border-slate-300 bg-white p-10 text-center text-[13px] text-slate-400">
+          No messages in this view.
+        </p>
+      ) : (
+        <form action={bulkMessageAction} id="messages-form" className="space-y-3">
+          <MessageBulkToolbar total={messages.length} />
+
+          <div className="space-y-2">
+            {messages.map((message) => (
+            <div key={message.id} className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                name="ids"
+                value={message.id}
+                aria-label={`Select ${message.subject}`}
+                className="mt-4 h-4 w-4 shrink-0 rounded border-slate-300 accent-industrial-600"
+              />
+              <details className="min-w-0 flex-1 rounded-panel border border-slate-200 bg-white">
               <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-medium text-navy">{message.subject}</p>
@@ -123,10 +147,12 @@ export default async function AdminMessagesPage({
                   </Link>
                 </div>
               </div>
-            </details>
-          ))
-        )}
-      </div>
+              </details>
+            </div>
+            ))}
+          </div>
+        </form>
+      )}
     </div>
   );
 }

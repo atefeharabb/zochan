@@ -57,7 +57,7 @@ export function SectionHeading({
         className
       )}
     >
-      <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
+      <div className={cn("w-full max-w-none", align === "center" && "mx-auto")}>
         {eyebrow ? (
           <p className={cn("eyebrow", dark && "eyebrow-light")}>
             <span className="sr-only">—</span>
@@ -75,7 +75,7 @@ export function SectionHeading({
           {title}
         </h2>
         {lead ? (
-          <p className={cn("lead mt-4 max-w-xl", dark && "text-slate-300", align === "center" && "mx-auto")}>
+          <p className={cn("lead mt-4 max-w-none", dark && "text-slate-300", align === "center" && "mx-auto")}>
             {lead}
           </p>
         ) : null}

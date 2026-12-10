@@ -84,6 +84,8 @@ Statuses: New → Reviewing → Quoted → Negotiating → Approved / Rejected �
 
 `Commercial → Messages` — contact, partnership, agency and career enquiries. Set status (new / read / replied / archived) and reply by email or phone from the detail page.
 
+Tick the checkboxes (or **Select all**) and use the toolbar to mark the selection read, archive it, or delete it. Delete asks for confirmation and is written to the audit log. The plain-PHP panel on cPanel offers the same bulk actions.
+
 ## Translations report
 
 `Content → Translations` shows coverage per product, article and page with a per-language status column and an overall percentage. Use it before launch to find gaps. Gaps are never filled silently with another language's text.

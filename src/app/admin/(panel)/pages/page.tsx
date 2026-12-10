@@ -64,7 +64,7 @@ export default async function AdminPagesPage({
               <Plus className="h-4 w-4" aria-hidden="true" /> New page
             </Link>
           </div>
-          <div className="overflow-hidden rounded-panel border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-panel border border-slate-200 bg-white">
             <table className="admin-table">
               <thead>
                 <tr>

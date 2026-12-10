@@ -22,6 +22,7 @@ import { productGroups } from "@/content/product-groups";
 import { industries } from "@/content/industries";
 import { getMedia, media, srcSet } from "@/content/media";
 import { Hero } from "@/components/home/Hero";
+import { GalleryStrip3D } from "@/components/gallery/GalleryStrip3D";
 import { TechnologyFlow } from "@/components/home/TechnologyFlow";
 import { StatsBand } from "@/components/home/StatsBand";
 import { ProductCard, type ProductCardData } from "@/components/products/ProductCard";
@@ -91,14 +92,29 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     }));
   }
 
-  const galleryKeys = [
+  const stripKeys = [
     "production/continuous-casting-operator",
+    "production/twin-stream-pour",
     "products/brass-billets",
     "products/tubes-blue",
     "exhibition/metafo-2025-stand",
     "infrastructure/off-gas-ducting",
     "products/components-still-life",
+    "quality/control-panel",
   ];
+  const stripImages = stripKeys
+    .map((key) => media[key])
+    .filter(Boolean)
+    .map((entry) => ({
+      key: entry.key,
+      src: entry.sources[entry.sources.length - 1]?.path,
+      srcSet: srcSet(entry),
+      width: entry.width,
+      height: entry.height,
+      alt: entry.alt[locale],
+      caption: entry.caption[locale],
+      color: entry.color,
+    }));
 
   const featuredIndustries = industries.slice(0, 6);
 
@@ -412,47 +428,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             eyebrow={dict.home.gallery.eyebrow}
             title={dict.home.gallery.title}
             lead={dict.home.gallery.subtitle}
-            aside={
-              <ButtonLink href={`/${locale}/gallery`} variant="outline">
-                {dict.home.gallery.cta}
-                <ArrowUpRight className="h-4 w-4 flip-x" aria-hidden="true" />
-              </ButtonLink>
-            }
           />
         </Shell>
 
-        <div className="mt-9 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
-          {galleryKeys.map((key, index) => {
-            const entry = media[key];
-            if (!entry) return null;
-            return (
-              <Link
-                key={key}
-                href={`/${locale}/gallery`}
-                className={
-                  index === 0
-                    ? "group relative col-span-2 row-span-2 block overflow-hidden"
-                    : "group relative block overflow-hidden"
-                }
-                aria-label={entry.caption[locale]}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={entry.sources[entry.sources.length - 1]?.path}
-                  srcSet={srcSet(entry)}
-                  sizes={index === 0 ? "(max-width: 640px) 100vw, 33vw" : "(max-width: 640px) 50vw, 16vw"}
-                  alt={entry.alt[locale]}
-                  width={entry.width}
-                  height={entry.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full min-h-[140px] w-full object-cover transition-transform duration-700 ease-industrial group-hover:scale-[1.05]"
-                  style={{ aspectRatio: index === 0 ? "1 / 1" : "4 / 3" }}
-                />
-                <span className="absolute inset-0 bg-navy/20 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-              </Link>
-            );
-          })}
+        <div className="mt-9">
+          <GalleryStrip3D
+            images={stripImages}
+            href={`/${locale}/gallery`}
+            ctaLabel={dict.home.gallery.cta}
+            previousLabel={dict.actions.previousImage}
+            nextLabel={dict.actions.nextImage}
+            openLabel={dict.actions.openImage}
+          />
         </div>
       </Section>
 
