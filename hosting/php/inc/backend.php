@@ -15,6 +15,32 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
     exit('Forbidden');
 }
 
+// Some cPanel servers ship PHP without mbstring. Keep the site working there.
+if (!function_exists('mb_strlen')) {
+    function mb_strlen(string $value, ?string $encoding = null): int
+    {
+        $count = preg_match_all('/./us', $value);
+        return $count === false ? strlen($value) : $count;
+    }
+}
+if (!function_exists('mb_substr')) {
+    function mb_substr(string $value, int $start, ?int $length = null, ?string $encoding = null): string
+    {
+        $chars = preg_split('//u', $value, -1, PREG_SPLIT_NO_EMPTY);
+        if ($chars === false) {
+            return $length === null ? substr($value, $start) : substr($value, $start, $length);
+        }
+        $slice = $length === null ? array_slice($chars, $start) : array_slice($chars, $start, $length);
+        return implode('', $slice);
+    }
+}
+if (!function_exists('mb_strtolower')) {
+    function mb_strtolower(string $value, ?string $encoding = null): string
+    {
+        return strtolower($value);
+    }
+}
+
 const ZC_DB_FILE = __DIR__ . '/../data/zouchan.sqlite';
 const ZC_MAX_UPLOAD = 10 * 1024 * 1024; // 10 MB per file
 const ZC_MAX_UPLOADS = 3;
@@ -121,11 +147,211 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   window_start INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS site_content (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  page TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  original TEXT NOT NULL,
+  value TEXT NOT NULL DEFAULT '',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(page, kind, original)
+);
+
+CREATE INDEX IF NOT EXISTS idx_content_page ON site_content(page);
 CREATE INDEX IF NOT EXISTS idx_contact_status ON contact_messages(status);
 CREATE INDEX IF NOT EXISTS idx_contact_created ON contact_messages(created_at);
 CREATE INDEX IF NOT EXISTS idx_quote_status ON quote_requests(status);
 CREATE INDEX IF NOT EXISTS idx_quote_created ON quote_requests(created_at);
 SQL);
+}
+
+/** Root folder of the published site (out/ on the host). */
+function zc_site_root(): string
+{
+    return dirname(__DIR__);
+}
+
+/** Every editable page: fa/index.html, en/products/index.html, … */
+function zc_site_pages(): array
+{
+    $root = zc_site_root();
+    $pages = [];
+    foreach (['fa', 'en', 'tr'] as $locale) {
+        $base = $root . '/' . $locale;
+        if (!is_dir($base)) {
+            continue;
+        }
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || $file->getFilename() !== 'index.html') {
+                continue;
+            }
+            $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
+            if (str_contains($relative, '/_next/')) {
+                continue;
+            }
+            $pages[$locale][] = $relative;
+        }
+    }
+    foreach ($pages as $locale => $list) {
+        sort($list);
+        $pages[$locale] = $list;
+    }
+    return $pages;
+}
+
+function zc_site_page_path(string $page): ?string
+{
+    if (!preg_match('#^(fa|en|tr)/([a-z0-9\-/]*)?index\.html$#i', $page)) {
+        return null;
+    }
+    $file = zc_site_root() . '/' . $page;
+    return is_file($file) ? $file : null;
+}
+
+/** "*fa" means every page of one language: the shared header and footer. */
+function zc_is_global_page(string $page): bool
+{
+    return (bool) preg_match('#^\*(fa|en|tr)$#', $page);
+}
+
+/** HTML file behind a page key. A shared key reads the home page of the language. */
+function zc_page_source(string $page): ?string
+{
+    if (zc_is_global_page($page)) {
+        $file = zc_site_root() . '/' . substr($page, 1) . '/index.html';
+        return is_file($file) ? $file : null;
+    }
+    return zc_site_page_path($page);
+}
+
+/**
+ * Texts and pictures that repeat on every page of a language, such as the
+ * navigation, the footer and the logo. Editing one of them changes the whole
+ * site without touching each page.
+ */
+function zc_shared_items(string $locale): array
+{
+    $pages = zc_site_pages()[$locale] ?? [];
+    $texts = [];
+    $images = [];
+    $total = 0;
+
+    foreach ($pages as $page) {
+        $file = zc_site_root() . '/' . $page;
+        if (!is_file($file)) {
+            continue;
+        }
+        $items = zc_page_items($file);
+        $total++;
+
+        $pageTexts = [];
+        foreach ($items['texts'] as $item) {
+            $pageTexts[$item['key']] = $item;
+        }
+        $texts = $total === 1 ? $pageTexts : array_intersect_key($texts, $pageTexts);
+
+        $pageImages = [];
+        foreach ($items['images'] as $item) {
+            $pageImages[$item['key']] = $item;
+        }
+        $images = $total === 1 ? $pageImages : array_intersect_key($images, $pageImages);
+    }
+
+    foreach ($texts as $key => $item) {
+        $texts[$key]['count'] = $total;
+    }
+    foreach ($images as $key => $item) {
+        $images[$key]['count'] = $total;
+    }
+
+    return ['title' => $locale, 'texts' => array_values($texts), 'images' => array_values($images)];
+}
+
+/**
+ * Reads one page and returns the editable pieces: every text block and every
+ * image. The values come from the published HTML, so the panel always shows
+ * what the visitor sees.
+ */
+function zc_page_items(string $file): array
+{
+    $html = (string) @file_get_contents($file);
+    if ($html === '') {
+        return ['title' => '', 'texts' => [], 'images' => []];
+    }
+
+    $doc = new DOMDocument();
+    $previous = libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="utf-8" ?>' . $html);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+
+    $xpath = new DOMXPath($doc);
+    $titleNode = $xpath->query('//title')->item(0);
+    $title = $titleNode ? trim($titleNode->nodeValue) : '';
+
+    $texts = [];
+    foreach ($xpath->query('//body//text()') as $node) {
+        $parent = $node->parentNode?->nodeName ?? '';
+        if (in_array(strtolower($parent), ['script', 'style', 'noscript', 'template'], true)) {
+            continue;
+        }
+        $text = trim((string) preg_replace('/\s+/u', ' ', $node->nodeValue));
+        if ($text === '') {
+            continue;
+        }
+        if (!preg_match('/[\p{L}\p{N}]/u', $text)) {
+            continue;
+        }
+        $key = zc_content_key($text);
+        if (isset($texts[$key])) {
+            $texts[$key]['count']++;
+            continue;
+        }
+        $texts[$key] = ['key' => $key, 'text' => $text, 'count' => 1];
+    }
+
+    $images = [];
+    foreach ($xpath->query('//img[@src]') as $img) {
+        $src = trim((string) $img->getAttribute('src'));
+        if ($src === '' || str_starts_with($src, 'data:')) {
+            continue;
+        }
+        $alt = trim((string) $img->getAttribute('alt'));
+        $key = zc_content_key($src);
+        if (isset($images[$key])) {
+            $images[$key]['count']++;
+            continue;
+        }
+        $images[$key] = ['key' => $key, 'src' => $src, 'alt' => $alt, 'count' => 1];
+    }
+
+    return [
+        'title' => $title,
+        'texts' => array_values($texts),
+        'images' => array_values($images),
+    ];
+}
+
+/** Stable short key for a piece of content. */
+function zc_content_key(string $value): string
+{
+    return substr(hash('sha256', $value), 0, 32);
+}
+
+/** Saved overrides for one page, keyed by content key. */
+function zc_content_state(PDO $pdo, string $page): array
+{
+    $state = [];
+    $stmt = $pdo->prepare('SELECT kind, original, value, hidden FROM site_content WHERE page = ?');
+    $stmt->execute([$page]);
+    foreach ($stmt->fetchAll() as $row) {
+        $state[$row['kind'] . ':' . $row['original']] = $row;
+    }
+    return $state;
 }
 
 function zc_client_ip(): string

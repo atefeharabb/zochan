@@ -155,23 +155,39 @@ export function SiteFooter({
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-[12px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {settings.company.legalName[locale]}. {dict.footer.rights}
+        <div className="border-t border-white/10 py-6 text-[12px] text-slate-500">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              © {year} {settings.company.legalName[locale]}. {dict.footer.rights}
+            </p>
+            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {legal.map((item) => (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    className={cn("transition-colors hover:text-slate-300")}
+                    {...(item.key === "sitemap" ? { target: "_blank", rel: "noopener" } : {})}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/5 pt-4 text-[12px] text-slate-500">
+            <span>{dict.footer.credit}</span>
+            <span aria-hidden="true" className="text-slate-600">
+              —
+            </span>
+            <span>{dict.footer.creditContact}</span>
+            <a
+              href="mailto:velnixdigitall@gmail.com"
+              dir="ltr"
+              className="text-slate-400 transition-colors hover:text-copper-400"
+            >
+              velnixdigitall@gmail.com
+            </a>
           </p>
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {legal.map((item) => (
-              <li key={item.key}>
-                <Link
-                  href={item.href}
-                  className={cn("transition-colors hover:text-slate-300")}
-                  {...(item.key === "sitemap" ? { target: "_blank", rel: "noopener" } : {})}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </footer>

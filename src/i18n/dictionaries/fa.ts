@@ -592,6 +592,8 @@ export const fa = {
     registered: "شماره ثبت",
     nationalId: "شناسه ملی",
     backToTop: "بازگشت به بالا",
+    credit: "توسعه و طراحی سایت توسط تیم velnix",
+    creditContact: "راه ارتباطی:",
   },
   legal: {
     privacyTitle: "حریم خصوصی",

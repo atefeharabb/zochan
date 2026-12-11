@@ -593,6 +593,8 @@ export const en: Dictionary = {
     registered: "Registration no.",
     nationalId: "National ID",
     backToTop: "Back to top",
+    credit: "Website design and development by the velnix team",
+    creditContact: "Contact:",
   },
   legal: {
     privacyTitle: "Privacy policy",

@@ -109,6 +109,8 @@ export default async function LocaleLayout({
         {children}
       </main>
       <SiteFooter locale={locale} dict={dict} settings={settings} productLinks={productLinks} />
+      {/* Applies the text and image changes saved in the PHP admin panel. */}
+      <script src="/cms.js" defer />
       <FloatingActions
         locale={locale}
         backToTopLabel={dict.actions.backToTop}

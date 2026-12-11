@@ -593,6 +593,8 @@ export const tr: Dictionary = {
     registered: "Sicil no.",
     nationalId: "Ulusal kimlik no.",
     backToTop: "Başa dön",
+    credit: "Web sitesi tasarımı ve geliştirmesi velnix ekibi tarafından yapıldı",
+    creditContact: "İletişim:",
   },
   legal: {
     privacyTitle: "Gizlilik politikası",

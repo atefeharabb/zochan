@@ -10,7 +10,7 @@
  */
 declare(strict_types=1);
 
-require __DIR__ . '/inc/backend.php';
+require_once __DIR__ . '/inc/backend.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -19,6 +19,55 @@ function fail(string $error, int $status = 400): never
 {
     http_response_code($status);
     echo json_encode(['ok' => false, 'error' => $error], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// The public page reads its text and image changes from here.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['action'] ?? '') === 'content') {
+    $page = (string) ($_GET['page'] ?? '');
+    $file = zc_page_source($page);
+    if ($file === null) {
+        fail('unknown_page', 404);
+    }
+
+    // A saved change for "*fa" applies to every page of that language.
+    $shared = '*' . substr($page, 0, 2);
+
+    try {
+        $stmt = zc_db()->prepare(
+            'SELECT page, kind, original, value, hidden FROM site_content WHERE page = ? OR page = ? ORDER BY id'
+        );
+        $stmt->execute([$page, $shared]);
+        $rows = $stmt->fetchAll();
+    } catch (Throwable $error) {
+        fail('db_unavailable', 500);
+    }
+
+    $items = [];
+    $blocks = [];
+    foreach ($rows as $row) {
+        if ($row['kind'] === 'block' || $row['kind'] === 'block_image') {
+            // Blocks belong to one page, so a shared row never becomes a block.
+            if ($row['page'] !== $page) {
+                continue;
+            }
+            if ((int) $row['hidden'] !== 1 && trim((string) $row['value']) !== '') {
+                $blocks[] = $row['kind'] === 'block_image'
+                    ? ['type' => 'image', 'src' => (string) $row['value']]
+                    : ['type' => 'text', 'text' => (string) $row['value']];
+            }
+            continue;
+        }
+        $items[] = [
+            'kind' => (string) $row['kind'],
+            'original' => (string) $row['original'],
+            'value' => (string) $row['value'],
+            'hidden' => (int) $row['hidden'],
+        ];
+    }
+
+    header('Cache-Control: public, max-age=30');
+    echo json_encode(['ok' => true, 'items' => $items, 'blocks' => $blocks], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
