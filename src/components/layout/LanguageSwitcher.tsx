@@ -20,6 +20,12 @@ export function useSwitchLocale() {
 
 
   return async (next: Locale) => {
+    // Turn the whole page left to right at once: the new language must not
+    // wait for the next page load to change the reading direction.
+    const meta = localeMeta[next];
+    document.documentElement.lang = meta.htmlLang;
+    document.documentElement.dir = meta.dir;
+
     try {
       await fetch("/api/language", {
         method: "POST",

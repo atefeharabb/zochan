@@ -96,6 +96,7 @@ export default async function LocaleLayout({
         quoteHref={`/${locale}/quote`}
         menuLabel={dict.nav.openMenu}
         closeLabel={dict.nav.close}
+        homeLabel={dict.nav.home}
         languageLabel={dict.language.switcherLabel}
         nextLabel={dict.language.choose}
         contact={{

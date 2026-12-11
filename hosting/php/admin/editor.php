@@ -36,22 +36,25 @@ $js = static fn ($value): string => (string) json_encode($value, JSON_UNESCAPED_
 <meta name="robots" content="noindex, nofollow">
 <title>ویرایش صفحه | پنل مدیریت ذوچن</title>
 <style>
-  html, body { margin: 0; height: 100%; }
-  body { background: #eef1f5; color: #16212e; font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; font-size: 14px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; background: #0d1f33; color: #dfe7f0; }
-  .bar a { color: #fff; text-decoration: none; font-size: 13px; }
+  html { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; height: 100%; height: 100dvh; background: #eef1f5; color: #16212e; font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; font-size: 14px; }
+  .bar { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; background: #0d1f33; color: #dfe7f0; }
+  .bar a { color: #fff; text-decoration: none; font-size: 13px; white-space: nowrap; }
   .bar a:hover { text-decoration: underline; }
-  .bar select { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid #34455c; background: #132a44; color: #fff; max-width: 260px; }
+  .bar form { margin: 0; min-width: 0; }
+  .bar select { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid #34455c; background: #132a44; color: #fff; width: 260px; max-width: 100%; }
   .bar .help { flex: 1; min-width: 220px; font-size: 12.5px; color: #a9b7c8; }
-  .bar .badge { font-size: 11.5px; padding: 3px 9px; border-radius: 99px; background: #1d3a5a; color: #cfe0f2; }
+  .bar .badge { font-size: 11.5px; padding: 3px 9px; border-radius: 99px; background: #1d3a5a; color: #cfe0f2; white-space: nowrap; }
   .bar .badge.edit { background: #b06a2c; color: #fff; }
-  .frame-wrap { position: relative; height: calc(100vh - 57px); background: #fff; }
+  .frame-wrap { position: relative; flex: 1 1 auto; min-height: 0; background: #fff; }
   iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
-  .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b7a8c; background: #fff; }
+  .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: #6b7a8c; background: #fff; }
   @media (max-width: 720px) {
     .bar { padding: 8px 10px; gap: 8px 10px; }
     .bar .help { display: none; }
-    .frame-wrap { height: calc(100vh - 96px); }
+    .bar form { flex: 1 1 100%; order: 3; }
+    .bar select { width: 100%; }
+    .bar .badge { margin-inline-start: auto; }
   }
 </style>
 </head>

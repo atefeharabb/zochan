@@ -23,14 +23,17 @@ type Props = {
 };
 
 /**
- * Horizontal gallery strip with a depth effect. Touch and trackpad scroll it
- * natively (CSS scroll-snap) and a mouse can drag it; three cards sit side by
- * side on a wide screen. The 3D transform follows the scroll position, so it
- * costs no timers and stays smooth on phones.
+ * Cover-flow gallery strip.
+ *
+ * One photo sits in the middle at full size. The two photos on its sides stay
+ * visible, smaller, turned away and softly blurred. A finger swipes the strip
+ * with native scroll-snap; a mouse can also drag it. The 3D look follows the
+ * scroll position, so there are no timers and phones stay smooth.
  */
 export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef(0);
+  const snapTimer = useRef(0);
   const dragRef = useRef<{ startX: number; startLeft: number; moved: boolean } | null>(null);
 
   const paint = useCallback(() => {
@@ -45,22 +48,33 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
 
     for (const child of Array.from(track.children) as HTMLElement[]) {
       const card = child.getBoundingClientRect();
-      const offset = (card.left + card.width / 2 - center) / (box.width / 2);
-      const clamped = Math.max(-1.6, Math.min(1.6, offset));
+      const distance = Math.abs(card.left + card.width / 2 - center) / (box.width / 2);
+      const clamped = Math.min(1.8, distance);
 
       if (reduce) {
         child.style.transform = "";
+        child.style.filter = "";
         child.style.opacity = "";
         continue;
       }
 
-      const rotate = clamped * -11;
-      const scale = Math.max(0.82, 1 - Math.abs(clamped) * 0.14);
-      const depth = -Math.abs(clamped) * 60;
-      child.style.transform = `perspective(1500px) rotateY(${rotate.toFixed(2)}deg) translateZ(${depth.toFixed(
+      const rotate = Math.sign(card.left + card.width / 2 - center) * clamped * -14;
+      const scale = Math.max(0.82, 1 - clamped * 0.1);
+      const depth = -clamped * 70;
+      child.style.transform = `perspective(1400px) rotateY(${rotate.toFixed(2)}deg) translateZ(${depth.toFixed(
         1
       )}px) scale(${scale.toFixed(3)})`;
-      child.style.opacity = Math.max(0.58, 1 - Math.abs(clamped) * 0.3).toFixed(3);
+
+      // The photos beside the middle one look out of focus and a little dim.
+      if (clamped > 0.05) {
+        child.style.filter = `blur(${Math.min(3.2, clamped * 2.4).toFixed(2)}px) brightness(${Math.max(
+          0.62,
+          1 - clamped * 0.24
+        ).toFixed(2)})`;
+      } else {
+        child.style.filter = "";
+      }
+      child.style.opacity = Math.max(0.5, 1 - clamped * 0.32).toFixed(3);
     }
   }, []);
 
@@ -69,18 +83,48 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
     frameRef.current = window.requestAnimationFrame(paint);
   }, [paint]);
 
+  // CSS scroll-snap handles a finger swipe. A mouse drag and a fast fling can
+  // stop between two photos, so the nearest photo is pulled to the middle.
+  const snapToCenter = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const box = track.getBoundingClientRect();
+    const center = box.left + box.width / 2;
+    let best: HTMLElement | null = null;
+    let bestDistance = Infinity;
+    for (const child of Array.from(track.children) as HTMLElement[]) {
+      const card = child.getBoundingClientRect();
+      const distance = Math.abs(card.left + card.width / 2 - center);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = child;
+      }
+    }
+    if (!best || bestDistance < 6) return;
+    best.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, []);
+
   useEffect(() => {
     schedule();
     const track = trackRef.current;
     if (!track) return;
-    track.addEventListener("scroll", schedule, { passive: true });
+    const onScroll = () => {
+      schedule();
+      window.clearTimeout(snapTimer.current);
+      snapTimer.current = window.setTimeout(snapToCenter, 170);
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", schedule);
+    const onLoad = () => schedule();
+    window.addEventListener("load", onLoad);
     return () => {
-      track.removeEventListener("scroll", schedule);
+      track.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("load", onLoad);
+      window.clearTimeout(snapTimer.current);
       if (frameRef.current) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [schedule]);
+  }, [schedule, snapToCenter]);
 
   return (
     <div className="relative">
@@ -115,7 +159,9 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
         }}
         onPointerUp={() => {
           window.setTimeout(() => {
+            const moved = dragRef.current?.moved;
             dragRef.current = null;
+            if (moved) snapToCenter();
           }, 0);
         }}
         onPointerLeave={() => {
@@ -127,19 +173,23 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
             event.stopPropagation();
           }
         }}
-        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-4 pt-2 outline-none focus-visible:ring-2 focus-visible:ring-copper-500/60 sm:px-8 lg:px-10"
-        style={{ scrollbarGutter: "stable" }}
+        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[calc((100%_-_76vw)/2)] pb-6 pt-3 outline-none focus-visible:ring-2 focus-visible:ring-copper-500/60 sm:gap-5 sm:px-[calc((100%_-_56vw)/2)] lg:px-[calc((100%_-_42vw)/2)]"
+        style={{ scrollbarGutter: "stable", overscrollBehaviorX: "contain" }}
       >
         {images.map((image, index) => (
           <div
             key={image.key}
-            className="w-[80vw] shrink-0 snap-center sm:w-[44vw] lg:w-[calc((100%-2rem)/3)]"
-            style={{ transformStyle: "preserve-3d", willChange: "transform, opacity" }}
+            className="w-[76vw] shrink-0 snap-center sm:w-[56vw] lg:w-[42vw]"
+            style={{
+              transformStyle: "preserve-3d",
+              transformOrigin: "center center",
+              willChange: "transform, filter, opacity",
+            }}
           >
             <Link
               href={href}
               aria-label={`${openLabel}: ${image.caption}`}
-              className="group relative block overflow-hidden rounded-card border border-slate-200 bg-slate-100 shadow-[0_24px_60px_-40px_rgba(15,23,42,0.55)]"
+              className="group relative block overflow-hidden rounded-card border border-slate-200 bg-slate-100 shadow-[0_30px_80px_-44px_rgba(15,23,42,0.6)]"
               style={{ backgroundColor: image.color ?? undefined }}
             >
               <span className="block" style={{ aspectRatio: "4 / 3" }}>
@@ -147,7 +197,7 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
                 <img
                   src={image.src}
                   srcSet={image.srcSet}
-                  sizes="(max-width: 640px) 80vw, (max-width: 1024px) 44vw, 33vw"
+                  sizes="(max-width: 640px) 76vw, (max-width: 1024px) 56vw, 42vw"
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
@@ -177,10 +227,10 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
         ))}
       </div>
 
-      <div className="pointer-events-none absolute inset-y-0 start-0 hidden w-16 bg-gradient-to-r from-slate-50 to-transparent lg:block" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-16 bg-gradient-to-l from-slate-50 to-transparent lg:block" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 start-0 hidden w-20 bg-gradient-to-r from-slate-50 to-transparent lg:block" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-20 bg-gradient-to-l from-slate-50 to-transparent lg:block" aria-hidden="true" />
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 lg:px-10">
         <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
           <Images className="h-3.5 w-3.5" aria-hidden="true" />
           {images.length}

@@ -174,7 +174,11 @@ export function SiteFooter({
               ))}
             </ul>
           </div>
-          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/5 pt-4 text-[12px] text-slate-500">
+          {/* The developer credit is fixed: the editor must not change or remove it. */}
+          <p
+            data-cms-skip
+            className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/5 pt-4 text-[12px] text-slate-500"
+          >
             <span>{dict.footer.credit}</span>
             <span aria-hidden="true" className="text-slate-600">
               —

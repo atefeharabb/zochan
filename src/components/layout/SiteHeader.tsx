@@ -9,7 +9,7 @@ import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { LanguageButtons, LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { isActivePath, type NavItem } from "@/lib/navigation";
-import type { Locale } from "@/i18n/config";
+import { localeMeta, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -23,6 +23,7 @@ type Props = {
   quoteHref: string;
   menuLabel: string;
   closeLabel: string;
+  homeLabel: string;
   languageLabel: string;
   contact: { phoneDisplay: string; phoneDial: string; email: string; address: string };
   nextLabel: string;
@@ -39,6 +40,7 @@ export function SiteHeader({
   quoteHref,
   menuLabel,
   closeLabel,
+  homeLabel,
   languageLabel,
   contact,
   nextLabel,
@@ -50,6 +52,19 @@ export function SiteHeader({
 
   const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
   const overlay = isHome && !scrolled;
+  const mobileNav = [
+    { key: "home", href: homeHref, label: homeLabel },
+    ...nav,
+    ...secondary,
+  ];
+
+  // The document direction must follow the language also when the visitor
+  // switches language without a page reload (static hosting keeps <html>).
+  useEffect(() => {
+    const meta = localeMeta[locale];
+    document.documentElement.lang = meta.htmlLang;
+    document.documentElement.dir = meta.dir;
+  }, [locale]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -249,7 +264,7 @@ export function SiteHeader({
 
             <nav className="relative flex-1 overflow-y-auto px-5 pb-8" aria-label={logoLabel}>
               <ul className="divide-y divide-white/10 border-y border-white/10">
-                {[...nav, ...secondary].map((item, index) => (
+                {mobileNav.map((item, index) => (
                   <motion.li
                     key={item.key}
                     initial={{ opacity: 0, x: -12 }}
