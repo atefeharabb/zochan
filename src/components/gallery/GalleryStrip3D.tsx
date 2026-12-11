@@ -46,6 +46,16 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
     if (box.width === 0) return;
     const center = box.left + box.width / 2;
 
+    // A phone shows only a thin slice of each side photo, so the side photos
+    // get a gentler turn and less blur there. Their soft outline stays visible.
+    const narrow = box.width < 640;
+    const rotateFactor = narrow ? 12 : 14;
+    const depthFactor = narrow ? 50 : 70;
+    const scaleMin = narrow ? 0.92 : 0.82;
+    const scaleStep = narrow ? 0.04 : 0.1;
+    const blurMax = narrow ? 1.8 : 3.2;
+    const opacityMin = narrow ? 0.8 : 0.5;
+
     for (const child of Array.from(track.children) as HTMLElement[]) {
       const card = child.getBoundingClientRect();
       const distance = Math.abs(card.left + card.width / 2 - center) / (box.width / 2);
@@ -58,23 +68,22 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
         continue;
       }
 
-      const rotate = Math.sign(card.left + card.width / 2 - center) * clamped * -14;
-      const scale = Math.max(0.82, 1 - clamped * 0.1);
-      const depth = -clamped * 70;
+      const rotate = Math.sign(card.left + card.width / 2 - center) * clamped * -rotateFactor;
+      const scale = Math.max(scaleMin, 1 - clamped * scaleStep);
+      const depth = -clamped * depthFactor;
       child.style.transform = `perspective(1400px) rotateY(${rotate.toFixed(2)}deg) translateZ(${depth.toFixed(
         1
       )}px) scale(${scale.toFixed(3)})`;
 
       // The photos beside the middle one look out of focus and a little dim.
       if (clamped > 0.05) {
-        child.style.filter = `blur(${Math.min(3.2, clamped * 2.4).toFixed(2)}px) brightness(${Math.max(
-          0.62,
-          1 - clamped * 0.24
-        ).toFixed(2)})`;
+        child.style.filter = `blur(${Math.min(blurMax, clamped * (narrow ? 1.2 : 2.4)).toFixed(
+          2
+        )}px) brightness(${Math.max(narrow ? 0.9 : 0.62, 1 - clamped * 0.24).toFixed(2)})`;
       } else {
         child.style.filter = "";
       }
-      child.style.opacity = Math.max(0.5, 1 - clamped * 0.32).toFixed(3);
+      child.style.opacity = Math.max(opacityMin, 1 - clamped * 0.32).toFixed(3);
     }
   }, []);
 
@@ -173,13 +182,13 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
             event.stopPropagation();
           }
         }}
-        className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[calc((100%_-_76vw)/2)] pb-6 pt-3 outline-none focus-visible:ring-2 focus-visible:ring-copper-500/60 sm:gap-5 sm:px-[calc((100%_-_56vw)/2)] lg:px-[calc((100%_-_42vw)/2)]"
+        className="hide-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto px-[calc((100%_-_58vw)/2)] pb-6 pt-3 outline-none focus-visible:ring-2 focus-visible:ring-copper-500/60 sm:gap-5 sm:px-[calc((100%_-_56vw)/2)] lg:px-[calc((100%_-_42vw)/2)]"
         style={{ scrollbarGutter: "stable", overscrollBehaviorX: "contain" }}
       >
         {images.map((image, index) => (
           <div
             key={image.key}
-            className="w-[76vw] shrink-0 snap-center sm:w-[56vw] lg:w-[42vw]"
+            className="w-[58vw] shrink-0 snap-center sm:w-[56vw] lg:w-[42vw]"
             style={{
               transformStyle: "preserve-3d",
               transformOrigin: "center center",
@@ -197,7 +206,7 @@ export function GalleryStrip3D({ images, href, ctaLabel, openLabel }: Props) {
                 <img
                   src={image.src}
                   srcSet={image.srcSet}
-                  sizes="(max-width: 640px) 76vw, (max-width: 1024px) 56vw, 42vw"
+                  sizes="(max-width: 640px) 58vw, (max-width: 1024px) 56vw, 42vw"
                   alt={image.alt}
                   width={image.width}
                   height={image.height}
