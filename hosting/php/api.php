@@ -35,7 +35,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['action'] ?? '') === 
 
     try {
         $stmt = zc_db()->prepare(
-            'SELECT page, kind, original, value, hidden FROM site_content WHERE page = ? OR page = ? ORDER BY id'
+            'SELECT id, page, kind, original, value, hidden FROM site_content WHERE page = ? OR page = ? ORDER BY id'
         );
         $stmt->execute([$page, $shared]);
         $rows = $stmt->fetchAll();
@@ -53,8 +53,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['action'] ?? '') === 
             }
             if ((int) $row['hidden'] !== 1 && trim((string) $row['value']) !== '') {
                 $blocks[] = $row['kind'] === 'block_image'
-                    ? ['type' => 'image', 'src' => (string) $row['value']]
-                    : ['type' => 'text', 'text' => (string) $row['value']];
+                    ? ['id' => (int) $row['id'], 'type' => 'image', 'src' => (string) $row['value']]
+                    : ['id' => (int) $row['id'], 'type' => 'text', 'text' => (string) $row['value']];
             }
             continue;
         }
@@ -63,6 +63,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['action'] ?? '') === 
             'original' => (string) $row['original'],
             'value' => (string) $row['value'],
             'hidden' => (int) $row['hidden'],
+            'scope' => isset($row['page'][0]) && $row['page'][0] === '*' ? 'all' : 'page',
         ];
     }
 

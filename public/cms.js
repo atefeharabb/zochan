@@ -113,6 +113,7 @@
         if (!block.src) continue;
         var figure = document.createElement("figure");
         figure.style.margin = "0 0 18px";
+        if (block.id) figure.setAttribute("data-zc-block", block.id);
         var picture = document.createElement("img");
         picture.src = block.src;
         picture.alt = "";
@@ -127,6 +128,7 @@
       }
 
       var card = document.createElement("div");
+      if (block.id) card.setAttribute("data-zc-block", block.id);
       card.style.margin = "0 0 18px";
       card.style.padding = "24px";
       card.style.border = "1px solid #e2e8f0";

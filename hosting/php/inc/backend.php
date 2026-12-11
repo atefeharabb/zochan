@@ -228,6 +228,26 @@ function zc_page_source(string $page): ?string
     return zc_site_page_path($page);
 }
 
+/** Human name for a page, e.g. "fa/news/index.html" becomes "اخبار". */
+function zc_page_label(string $page): string
+{
+    $names = [
+        'index.html' => 'صفحهٔ اصلی',
+        'about' => 'درباره ما', 'products' => 'محصولات', 'quality' => 'کیفیت', 'technology' => 'تکنولوژی',
+        'industries' => 'صنایع', 'news' => 'اخبار', 'contact' => 'تماس', 'gallery' => 'گالری',
+        'quote' => 'استعلام قیمت', 'faq' => 'سوالات متداول', 'careers' => 'فرصت‌های شغلی',
+        'cooperation' => 'همکاری', 'exhibitions' => 'نمایشگاه‌ها', 'legal' => 'قوانین', 'settings' => 'تنظیمات',
+    ];
+    $inner = trim(str_replace(['index.html', '/index.html'], '', $page), '/');
+    $segments = array_values(array_filter(explode('/', $inner), static fn (string $part): bool => $part !== ''));
+    array_shift($segments);
+    if (!$segments) {
+        return $names['index.html'];
+    }
+    $parts = array_map(static fn (string $slug): string => $names[$slug] ?? $slug, $segments);
+    return implode(' ← ', $parts);
+}
+
 /**
  * Texts and pictures that repeat on every page of a language, such as the
  * navigation, the footer and the logo. Editing one of them changes the whole
